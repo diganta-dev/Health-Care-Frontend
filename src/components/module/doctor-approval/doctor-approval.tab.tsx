@@ -31,20 +31,20 @@ const STATUS_CONFIG: Record<
 export default function DoctorApprovalTab() {
   const [tab, setTab] = useState<"ALL" | DoctorVerificationStatus>("ALL");
   const [doctorId, setDoctorId] = useState("");
-  const [searchInput,setSearchInput] = useState('');
-  const debuncedSearch = useDebunce(searchInput,500);
-  const [page,setPage]=useState(1)
-  const  handleSearch= (e:React.ChangeEvent<HTMLInputElement>)=>{
+  const [searchInput, setSearchInput] = useState("");
+  const debuncedSearch = useDebunce(searchInput, 500);
+  const [page, setPage] = useState(1);
+  const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchInput(e.target.value);
     setPage(1);
-  }
+  };
 
   const queryParams: DoctorParams = {
     page,
     limit: 10,
     ...(tab === "ALL" ? {} : { verificationStatus: tab }),
-    ...(debuncedSearch? {searchTerm:debuncedSearch}: {})
-  }; 
+    ...(debuncedSearch ? { searchTerm: debuncedSearch } : {}),
+  };
 
   return (
     <div className="w-full space-y-6 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
@@ -60,7 +60,8 @@ export default function DoctorApprovalTab() {
             </span>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
-            Review doctor applications, verify medical credentials, and manage account approvals.
+            Review doctor applications, verify medical credentials, and manage
+            account approvals.
           </p>
         </div>
       </div>
@@ -70,7 +71,8 @@ export default function DoctorApprovalTab() {
         {/* Search Input */}
         <div className="relative w-full sm:max-w-xs">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
-          <Input onChange={(e)=>handleSearch(e)} 
+          <Input
+            onChange={(e) => handleSearch(e)}
             type="search"
             placeholder="Search by name, email, contact..."
             className="pl-9 h-10 w-full bg-background/60 shadow-xs"
@@ -80,7 +82,9 @@ export default function DoctorApprovalTab() {
         {/* Status Tabs */}
         <Tabs
           value={tab}
-          onValueChange={(val) => setTab(val as "ALL" | DoctorVerificationStatus)}
+          onValueChange={(val) =>
+            setTab(val as "ALL" | DoctorVerificationStatus)
+          }
         >
           <TabsList className="grid grid-cols-4 sm:flex h-10 p-1 bg-muted/80 rounded-lg">
             {verificationStatus.map((status) => {
@@ -97,10 +101,10 @@ export default function DoctorApprovalTab() {
                       status === "PENDING"
                         ? "size-3.5 text-amber-500"
                         : status === "APPROVED"
-                        ? "size-3.5 text-emerald-500"
-                        : status === "REJECTED"
-                        ? "size-3.5 text-rose-500"
-                        : "size-3.5 text-muted-foreground"
+                          ? "size-3.5 text-emerald-500"
+                          : status === "REJECTED"
+                            ? "size-3.5 text-rose-500"
+                            : "size-3.5 text-muted-foreground"
                     }
                   />
                   <span>{config.label}</span>
@@ -114,10 +118,13 @@ export default function DoctorApprovalTab() {
       {/* Table Section */}
       <div className="rounded-xl border border-border/80 bg-card shadow-xs overflow-hidden">
         <Suspense fallback={<DoctorApprovalLoading />}>
-          <DoctorApprovalTable {...queryParams} handleReview={setDoctorId} handlePageChange={setPage}/>
+          <DoctorApprovalTable
+            {...queryParams}
+            handleReview={setDoctorId}
+            handlePageChange={setPage}
+          />
         </Suspense>
       </div>
-      
 
       {/* Approval / Rejection Action Sheet */}
       <DoctorApprovalSheet
@@ -128,4 +135,3 @@ export default function DoctorApprovalTab() {
     </div>
   );
 }
-

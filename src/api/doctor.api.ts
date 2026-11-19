@@ -33,12 +33,12 @@ export function getAllDoctor(params: DoctorParams) {
   return apiClient<ApiResponse<Doctor[]>>("/doctor/all-doctors", {
     params,
   });
-} 
-export function approveDoctor(payload:ApproveDoctorPayload){
-  return apiClient("/doctor/approve-doctor",{
-    method:"PATCH",
-    body:payload
-  })
+}
+export function approveDoctor(payload: ApproveDoctorPayload) {
+  return apiClient("/doctor/approve-doctor", {
+    method: "PATCH",
+    body: payload,
+  });
 }
 
 export function getAllPublicDoctors(params: PublicDoctorParams) {
@@ -65,5 +65,3 @@ export function getTodayScheduleByDoctor(params: {
     params,
   });
 }
-
-

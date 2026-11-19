@@ -8,7 +8,12 @@ import {
   verifyDoctorAccount,
 } from "@/api/doctor.api";
 import { DoctorParams, PublicDoctorParams } from "@/types";
-import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
 
 export function useApplyAsDoctor() {
   return useMutation({
@@ -23,7 +28,7 @@ export function useVerifyDoctorAccount() {
 
 export function useGetALlDoctors(params: DoctorParams) {
   return useQuery({
-    queryKey: ["doctors",params],
+    queryKey: ["doctors", params],
     queryFn: () => getAllDoctor(params),
   });
 }
@@ -50,21 +55,20 @@ export function usePublicDoctorProfile(doctorId: string) {
 }
 export function useSuspenseGetALlDoctors(params: DoctorParams) {
   return useSuspenseQuery({
-    queryKey: ["doctors",params],
+    queryKey: ["doctors", params],
     queryFn: () => getAllDoctor(params),
   });
 }
-export function useApproveDoctor(){
-  const queryClient =useQueryClient();
+export function useApproveDoctor() {
+  const queryClient = useQueryClient();
   return useMutation({
-    mutationFn:approveDoctor,
-    onSuccess:()=>{
-       queryClient.invalidateQueries({
+    mutationFn: approveDoctor,
+    onSuccess: () => {
+      queryClient.invalidateQueries({
         queryKey: ["doctors"],
-       })
-    }
-  })
-
+      });
+    },
+  });
 }
 
 export function useGetTodayScheduleByDoctor(params: {
@@ -77,4 +81,3 @@ export function useGetTodayScheduleByDoctor(params: {
     queryFn: () => getTodayScheduleByDoctor(params),
   });
 }
-  

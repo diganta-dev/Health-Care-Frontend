@@ -1,43 +1,25 @@
 const prefix = "/doctor";
+
 export const doctorRoutes = [
   {
-    title: "Management",
-
+    title: "Clinical Practice",
     items: [
       {
-        title: "Overview",
+        title: "Doctor Overview",
         url: `${prefix}`,
       },
       {
-        title: "My Appointments",
-        url: `${prefix}/appointments`,
-      },
-      {
-        title: "Schedule",
+        title: "Schedules & Availability",
         url: `${prefix}/schedules`,
       },
     ],
   },
   {
-    title: "Application Management",
-    url: "#",
+    title: "Portal Links",
     items: [
       {
-        title: "Routing",
-        url: "#",
-      },
-      {
-        title: "Data Fetching",
-        url: "#",
-        isActive: true,
-      },
-      {
-        title: "Rendering",
-        url: "#",
-      },
-      {
-        title: "Caching",
-        url: "#",
+        title: "Doctors Directory",
+        url: "/doctors",
       },
     ],
   },

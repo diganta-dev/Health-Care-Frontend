@@ -1,4 +1,3 @@
-
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -9,12 +8,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-
 import type { ScheduleParams } from "@/types";
 import ScheduleActions from "./schedule-actions";
 import { useSuspenseMySchedules } from "@/hooks/schedule.hook";
 
-interface Props extends ScheduleParams { }
+interface Props extends ScheduleParams {}
 
 function formatDateTime(value: string) {
   return new Date(value).toLocaleString(undefined, {

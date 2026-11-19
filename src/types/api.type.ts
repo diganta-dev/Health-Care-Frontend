@@ -3,11 +3,11 @@ export interface ApiResponse<T> {
   statusCode: number;
   message: string;
   data: T;
-  meta:Meta;
+  meta: Meta;
 }
-export interface Meta{
-  page:number,
-  limit:number,
-  total:number,
-  totalPages:number,
+export interface Meta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
 }

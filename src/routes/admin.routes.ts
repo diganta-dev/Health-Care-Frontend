@@ -1,39 +1,25 @@
 const prefix = "/admin";
+
 export const adminRoutes = [
   {
-    title: "Management",
-
+    title: "Administration",
     items: [
       {
-        title: "Overview",
+        title: "Executive Overview",
         url: `${prefix}`,
       },
       {
-        title: "Doctor Appruval",
+        title: "Doctor Approvals",
         url: `${prefix}/approve-doctor`,
       },
     ],
   },
   {
-    title: "Application Management",
-    url: "#",
+    title: "System Navigation",
     items: [
       {
-        title: "Routing",
-        url: "#",
-      },
-      {
-        title: "Data Fetching",
-        url: "#",
-        isActive: true,
-      },
-      {
-        title: "Rendering",
-        url: "#",
-      },
-      {
-        title: "Caching",
-        url: "#",
+        title: "Public Directory",
+        url: "/doctors",
       },
     ],
   },

@@ -132,3 +132,116 @@
     @apply font-sans;
   }
 }
+
+/* Premium Skeuomorphism Design System Utilities */
+@layer utilities {
+  .shadow-skeuo {
+    box-shadow:
+      0 1px 2px rgba(15, 23, 42, 0.04),
+      0 8px 18px -4px rgba(15, 23, 42, 0.06),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  }
+
+  .shadow-skeuo-sm {
+    box-shadow:
+      0 1px 3px rgba(15, 23, 42, 0.05),
+      0 1px 2px rgba(15, 23, 42, 0.03),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+
+  .shadow-skeuo-md {
+    box-shadow:
+      0 4px 12px -2px rgba(15, 23, 42, 0.08),
+      0 2px 6px -1px rgba(15, 23, 42, 0.04),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  }
+
+  .shadow-skeuo-lg {
+    box-shadow:
+      0 14px 28px -6px rgba(15, 23, 42, 0.09),
+      0 8px 12px -4px rgba(15, 23, 42, 0.04),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  }
+
+  .shadow-skeuo-inset {
+    box-shadow:
+      inset 0 2px 4px 0 rgba(15, 23, 42, 0.06),
+      inset 0 1px 2px 0 rgba(15, 23, 42, 0.04),
+      0 1px 0 rgba(255, 255, 255, 0.85);
+  }
+
+  .shadow-skeuo-inset-sm {
+    box-shadow:
+      inset 0 1px 2px 0 rgba(15, 23, 42, 0.05),
+      0 1px 0 rgba(255, 255, 255, 0.7);
+  }
+
+  .shadow-skeuo-btn {
+    box-shadow:
+      0 2px 4px rgba(15, 23, 42, 0.08),
+      0 1px 2px rgba(15, 23, 42, 0.06),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .shadow-skeuo-btn:hover {
+    box-shadow:
+      0 4px 8px rgba(15, 23, 42, 0.1),
+      0 2px 4px rgba(15, 23, 42, 0.06),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    transform: translateY(-0.5px);
+  }
+  .shadow-skeuo-btn:active {
+    box-shadow:
+      inset 0 2px 4px rgba(15, 23, 42, 0.12),
+      0 1px 0 rgba(255, 255, 255, 0.6);
+    transform: translateY(1px);
+  }
+
+  .shadow-skeuo-btn-primary {
+    box-shadow:
+      0 2px 6px rgba(37, 99, 235, 0.35),
+      0 1px 2px rgba(37, 99, 235, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.35),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+    transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .shadow-skeuo-btn-primary:hover {
+    box-shadow:
+      0 4px 12px rgba(37, 99, 235, 0.4),
+      0 2px 4px rgba(37, 99, 235, 0.25),
+      inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    transform: translateY(-0.5px);
+  }
+  .shadow-skeuo-btn-primary:active {
+    box-shadow:
+      inset 0 3px 6px rgba(0, 0, 0, 0.3),
+      0 1px 0 rgba(255, 255, 255, 0.2);
+    transform: translateY(1px);
+  }
+
+  .shadow-skeuo-pill-active {
+    box-shadow:
+      inset 0 2px 4px rgba(15, 23, 42, 0.08),
+      0 1px 0 rgba(255, 255, 255, 0.85);
+  }
+
+  .border-skeuo {
+    border-color: rgba(226, 232, 240, 0.85);
+  }
+
+  .bg-skeuo-card {
+    background: linear-gradient(180deg, #ffffff 0%, #fbfcfe 100%);
+  }
+
+  .bg-skeuo-canvas {
+    background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+  }
+
+  .bg-skeuo-raised {
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  }
+
+  .bg-skeuo-inset {
+    background: linear-gradient(180deg, #f1f5f9 0%, #f8fafc 100%);
+  }
+}

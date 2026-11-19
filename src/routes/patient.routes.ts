@@ -1,8 +1,8 @@
 const prefix = "/dashboard";
+
 export const patientRoutes = [
   {
-    title: "Management",
-
+    title: "Patient Care",
     items: [
       {
         title: "Overview",
@@ -10,34 +10,16 @@ export const patientRoutes = [
       },
       {
         title: "My Appointments",
-        url: `${prefix}/my-appointments`, 
-      },
-      {
-        title: "Book Appointment",
-        url: `${prefix}/book`,
+        url: `${prefix}/my-appointments`,
       },
     ],
   },
   {
-    title: "Application Management",
-    url: "#",
+    title: "Find Care",
     items: [
       {
-        title: "Routing",
-        url: "#",
-      },
-      {
-        title: "Data Fetching",
-        url: "#",
-        isActive: true,
-      },
-      {
-        title: "Rendering",
-        url: "#",
-      },
-      {
-        title: "Caching",
-        url: "#",
+        title: "Browse Specialists",
+        url: "/doctors",
       },
     ],
   },

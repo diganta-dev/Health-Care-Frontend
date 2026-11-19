@@ -2,9 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
-  // "output: export" removed — this project deploys to Vercel (Node runtime).
-  // Static-export mode mandates every dynamic route be pre-generated at build
-  // time, which crashes CI whenever the backend API is temporarily unreachable.
+  images: {
+    unoptimized: true,
+  },
   env: {
     NEXT_PUBLIC_API_BASE_URL:
       process.env.NEXT_PUBLIC_API_BASE_URL?.trim() ??
