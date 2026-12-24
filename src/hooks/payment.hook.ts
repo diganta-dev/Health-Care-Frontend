@@ -9,17 +9,19 @@ import {
 import type { PaymentParams } from "@/types";
 import { useMutation, useQuery } from "@tanstack/react-query";
 
-export function useGetMyPayments(params?: PaymentParams) {
+export function useGetMyPayments(params?: PaymentParams, enabled = true) {
   return useQuery({
     queryKey: ["payments", "my", params],
     queryFn: () => getMyPayments(params),
+    enabled,
   });
 }
 
-export function useGetAllPayments(params?: PaymentParams) {
+export function useGetAllPayments(params?: PaymentParams, enabled = true) {
   return useQuery({
     queryKey: ["payments", "all", params],
     queryFn: () => getAllPayments(params),
+    enabled,
   });
 }
 

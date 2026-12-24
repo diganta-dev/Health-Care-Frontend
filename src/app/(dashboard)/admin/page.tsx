@@ -1,31 +1,26 @@
 "use client";
 
-import React from "react";
-import Link from "next/link";
-import { useAdminAnalytics, useMe } from "@/hooks";
 import { StatsCard } from "@/components/dashboard/stats-card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAdminAnalytics, useMe } from "@/hooks";
 import {
   Activity,
-  AlertCircle,
   ArrowRight,
-  Award,
+  Calendar,
   CalendarCheck,
   CheckCircle2,
   Clock,
   CreditCard,
   FileCheck2,
-  HeartPulse,
   ShieldCheck,
   Stethoscope,
-  TrendingUp,
   UserCheck,
   Users,
   Wallet,
   XCircle,
 } from "lucide-react";
+import Link from "next/link";
 
 export default function AdminDashboardPage() {
   const { data: meData } = useMe();
@@ -33,7 +28,6 @@ export default function AdminDashboardPage() {
 
   const adminName = meData?.data?.name || "Administrator";
   const analytics = analyticsData?.data;
-
   const pendingApps = analytics?.totalPendingDoctorApplications ?? 0;
 
   return (
@@ -47,15 +41,25 @@ export default function AdminDashboardPage() {
               <span>Executive Clinical Management</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
-              Hospital Operations Overview
+              Welcome, {adminName}
             </h1>
             <p className="text-xs sm:text-sm text-blue-200/90 max-w-xl">
-              Platform-wide telemetry, credential approvals, physician capacity,
-              and bKash financial settlements.
+              Platform-wide telemetry, credential approvals, schedule
+              management, and bKash financial settlements.
             </p>
           </div>
 
           <div className="flex flex-wrap gap-2.5 shrink-0">
+            <Link href="/admin/schedules">
+              <Button
+                variant="outline"
+                size="sm"
+                className="border-blue-400/30 bg-blue-950/40 text-white hover:bg-blue-900/60"
+              >
+                <Calendar className="size-4" />
+                Schedules
+              </Button>
+            </Link>
             <Link href="/admin/approve-doctor">
               <Button
                 variant="default"
@@ -70,7 +74,7 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
-      {/* Pending Doctor Applications Alert Banner (if any) */}
+      {/* Pending Doctor Applications Alert Banner */}
       {pendingApps > 0 && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-amber-300 bg-gradient-to-r from-amber-50 to-amber-100/70 p-4 shadow-skeuo">
           <div className="flex items-center gap-3">
@@ -146,9 +150,8 @@ export default function AdminDashboardPage() {
         )}
       </div>
 
-      {/* Operational Breakdown & System Status */}
+      {/* Operational Breakdown & Quick Links */}
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-        {/* Physician Credential Breakdown (7 cols) */}
         <div className="lg:col-span-7 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
@@ -194,21 +197,29 @@ export default function AdminDashboardPage() {
               </div>
             </div>
 
-            <div className="border-t border-slate-200/80 pt-4 flex items-center justify-between">
-              <span className="text-xs text-slate-500">
-                BMDC credentials, resume files, and consultation fees must be
-                reviewed before approval.
-              </span>
-              <Link href="/admin/approve-doctor">
-                <Button variant="outline" size="sm">
-                  Go to Approvals
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 border-t border-slate-200/80 pt-4">
+              <Link href="/admin/appointments">
+                <Button variant="outline" size="sm" className="w-full">
+                  <CalendarCheck className="size-3.5 text-blue-600" />
+                  All Appointments
+                </Button>
+              </Link>
+              <Link href="/admin/schedules">
+                <Button variant="outline" size="sm" className="w-full">
+                  <Calendar className="size-3.5 text-teal-600" />
+                  All Schedules
+                </Button>
+              </Link>
+              <Link href="/admin/payments">
+                <Button variant="outline" size="sm" className="w-full">
+                  <CreditCard className="size-3.5 text-emerald-600" />
+                  Payments & PDFs
                 </Button>
               </Link>
             </div>
           </div>
         </div>
 
-        {/* Appointment Completion Status (5 cols) */}
         <div className="lg:col-span-5 space-y-4">
           <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
             <Activity className="size-4.5 text-teal-600" />

@@ -37,10 +37,14 @@ export function useGetALlDoctors(params: DoctorParams, enabled = true) {
   });
 }
 
-export function useGetAllPublicDoctors(params: PublicDoctorParams) {
+export function useGetAllPublicDoctors(
+  params: PublicDoctorParams,
+  enabled = true,
+) {
   return useQuery({
     queryKey: ["doctors", "public", params],
     queryFn: () => getAllPublicDoctors(params),
+    enabled,
   });
 }
 

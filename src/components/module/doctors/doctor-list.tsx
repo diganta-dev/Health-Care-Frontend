@@ -53,7 +53,7 @@ export default function PublicDoctorList() {
       selectedSpecialization !== "All" ? selectedSpecialization : undefined,
   };
 
-  const allQuery = useGetAllPublicDoctors(queryParams);
+  const allQuery = useGetAllPublicDoctors(queryParams, !availableTodayOnly);
   const todayQuery = useGetAvailableDoctorsToday(
     queryParams,
     availableTodayOnly,
