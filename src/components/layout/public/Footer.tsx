@@ -1,14 +1,5 @@
-import React from "react";
+import { Activity, Heart, Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
 import Link from "next/link";
-import {
-  Activity,
-  Heart,
-  Mail,
-  MapPin,
-  Phone,
-  ShieldCheck,
-  Stethoscope,
-} from "lucide-react";
 
 export default function Footer() {
   return (
@@ -37,7 +28,7 @@ export default function Footer() {
               specialist consultations.
             </p>
 
-            <div className="flex items-center gap-2 pt-2">
+            <div className="flex flex-wrap items-center gap-2 pt-2">
               <div className="flex items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-800 shadow-skeuo-sm">
                 <ShieldCheck className="size-3.5 text-teal-600" />
                 BMDC Verified Doctors
@@ -52,15 +43,12 @@ export default function Footer() {
           {/* Quick Links */}
           <div className="space-y-3">
             <h4 className="text-xs font-bold tracking-wider text-slate-900 uppercase">
-              Quick Links
+              Explore
             </h4>
             <ul className="space-y-2 text-xs">
               <li>
-                <Link
-                  href="/"
-                  className="hover:text-blue-600 transition-colors"
-                >
-                  Home Portal
+                <Link href="/" className="hover:text-blue-600 transition-colors">
+                  Home
                 </Link>
               </li>
               <li>
@@ -68,7 +56,31 @@ export default function Footer() {
                   href="/doctors"
                   className="hover:text-blue-600 transition-colors"
                 >
-                  Find Specialists
+                  Find Doctors
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/services"
+                  className="hover:text-blue-600 transition-colors"
+                >
+                  Medical Services
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/departments"
+                  className="hover:text-blue-600 transition-colors"
+                >
+                  Departments
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/how-it-works"
+                  className="hover:text-blue-600 transition-colors"
+                >
+                  How It Works
                 </Link>
               </li>
               <li>
@@ -76,32 +88,40 @@ export default function Footer() {
                   href="/about-us"
                   className="hover:text-blue-600 transition-colors"
                 >
-                  Clinical Standards & About
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/apply"
-                  className="hover:text-blue-600 transition-colors"
-                >
-                  Physician Career / Apply
+                  About Us
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Patient Services */}
+          {/* Patient & Help */}
           <div className="space-y-3">
             <h4 className="text-xs font-bold tracking-wider text-slate-900 uppercase">
-              Patient Care
+              Support & Access
             </h4>
             <ul className="space-y-2 text-xs">
+              <li>
+                <Link
+                  href="/faq"
+                  className="hover:text-blue-600 transition-colors"
+                >
+                  FAQ & Help Center
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/contact"
+                  className="hover:text-blue-600 transition-colors"
+                >
+                  Contact Support
+                </Link>
+              </li>
               <li>
                 <Link
                   href="/login"
                   className="hover:text-blue-600 transition-colors"
                 >
-                  Patient Sign In
+                  Sign In
                 </Link>
               </li>
               <li>
@@ -109,32 +129,24 @@ export default function Footer() {
                   href="/register"
                   className="hover:text-blue-600 transition-colors"
                 >
-                  New Patient Registration
+                  Patient Registration
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/dashboard/my-appointments"
+                  href="/apply"
                   className="hover:text-blue-600 transition-colors"
                 >
-                  My Consultations
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/dashboard"
-                  className="hover:text-blue-600 transition-colors"
-                >
-                  Patient Health Records
+                  Join as Doctor
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Clinical Support & Emergency */}
+          {/* Clinical Support */}
           <div className="space-y-3">
             <h4 className="text-xs font-bold tracking-wider text-slate-900 uppercase">
-              Support & Contact
+              Contact Desk
             </h4>
             <div className="space-y-2 text-xs text-slate-600">
               <p className="flex items-center gap-2">
@@ -160,9 +172,8 @@ export default function Footer() {
             All rights reserved.
           </p>
           <p className="flex items-center gap-1">
-            Engineered with modern{" "}
-            <Heart className="size-3 text-red-500 fill-red-500" /> & Premium
-            Skeuomorphic UI
+            Built with <Heart className="size-3 text-red-500 fill-red-500" />{" "}
+            for accessible digital healthcare
           </p>
         </div>
       </div>

@@ -39,9 +39,15 @@ export default function Header() {
 
   const navLinks = [
     { name: "Home", url: "/" },
-    { name: "Find Doctors", url: "/doctors" },
-    { name: "About Us", url: "/about-us" },
+    { name: "Doctors", url: "/doctors" },
+    { name: "Services", url: "/services" },
+    { name: "Departments", url: "/departments" },
+    { name: "FAQ", url: "/faq" },
+    { name: "About", url: "/about-us" },
+    { name: "Contact", url: "/contact" },
   ];
+
+  const mobileOnlyLinks = [{ name: "How It Works", url: "/how-it-works" }];
 
   const { data: meData, isLoading, isError } = useMe();
   const { mutate: logout, isPending: loggingOut } = useLogout();
@@ -83,14 +89,14 @@ export default function Header() {
         </Link>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden items-center gap-1 md:flex">
+        <nav className="hidden items-center gap-0.5 lg:flex">
           {navLinks.map((link) => {
             const isActive = pathname === link.url;
             return (
               <Link
                 key={link.url}
                 href={link.url}
-                className={`relative rounded-xl px-4 py-2 text-sm font-semibold transition-all ${
+                className={`relative whitespace-nowrap rounded-xl px-3 py-2 text-xs xl:text-sm font-semibold transition-all ${
                   isActive
                     ? "bg-slate-100/90 text-blue-700 shadow-skeuo-inset-sm"
                     : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
@@ -103,7 +109,7 @@ export default function Header() {
         </nav>
 
         {/* Desktop Actions */}
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-2.5 lg:flex shrink-0">
           {isLoading && (
             <div className="flex items-center gap-2">
               <Skeleton className="h-8.5 w-28 rounded-lg" />
@@ -188,7 +194,7 @@ export default function Header() {
           type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           aria-label="Toggle Menu"
-          className="flex size-10 items-center justify-center rounded-xl border border-slate-200 bg-white p-2 text-slate-700 shadow-skeuo-sm md:hidden"
+          className="flex size-10 items-center justify-center rounded-xl border border-slate-200 bg-white p-2 text-slate-700 shadow-skeuo-sm lg:hidden"
         >
           {mobileMenuOpen ? (
             <X className="size-5" />
@@ -200,9 +206,9 @@ export default function Header() {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="border-t border-slate-200/90 bg-white p-4 shadow-skeuo-lg md:hidden">
+        <div className="border-t border-slate-200/90 bg-white p-4 shadow-skeuo-lg lg:hidden">
           <div className="flex flex-col gap-2">
-            {navLinks.map((link) => (
+            {[...navLinks, ...mobileOnlyLinks].map((link) => (
               <Link
                 key={link.url}
                 href={link.url}
