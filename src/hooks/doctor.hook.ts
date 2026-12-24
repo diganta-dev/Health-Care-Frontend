@@ -3,11 +3,13 @@ import {
   approveDoctor,
   getAllDoctor,
   getAllPublicDoctors,
+  getAvailableDoctorsToday,
   getPublicDoctorProfile,
   getTodayScheduleByDoctor,
+  updateDoctorProfile,
   verifyDoctorAccount,
 } from "@/api/doctor.api";
-import { DoctorParams, PublicDoctorParams } from "@/types";
+import type { DoctorParams, PublicDoctorParams } from "@/types";
 import {
   useMutation,
   useQuery,
@@ -20,22 +22,36 @@ export function useApplyAsDoctor() {
     mutationFn: applyAsDoctor,
   });
 }
+
 export function useVerifyDoctorAccount() {
   return useMutation({
     mutationFn: verifyDoctorAccount,
   });
 }
 
-export function useGetALlDoctors(params: DoctorParams) {
+export function useGetALlDoctors(params: DoctorParams, enabled = true) {
   return useQuery({
     queryKey: ["doctors", params],
     queryFn: () => getAllDoctor(params),
+    enabled,
   });
 }
+
 export function useGetAllPublicDoctors(params: PublicDoctorParams) {
   return useQuery({
-    queryKey: ["doctor", "public", params],
+    queryKey: ["doctors", "public", params],
     queryFn: () => getAllPublicDoctors(params),
+  });
+}
+
+export function useGetAvailableDoctorsToday(
+  params: PublicDoctorParams,
+  enabled = true,
+) {
+  return useQuery({
+    queryKey: ["doctors", "available-today", params],
+    queryFn: () => getAvailableDoctorsToday(params),
+    enabled,
   });
 }
 
@@ -48,25 +64,37 @@ export function useSuspenseGetPublicDoctors(params: PublicDoctorParams) {
 
 export function usePublicDoctorProfile(doctorId: string) {
   return useQuery({
-    queryKey: ["doctor", "public", doctorId],
+    queryKey: ["doctors", "public", doctorId],
     queryFn: () => getPublicDoctorProfile(doctorId),
     enabled: !!doctorId,
   });
 }
+
 export function useSuspenseGetALlDoctors(params: DoctorParams) {
   return useSuspenseQuery({
     queryKey: ["doctors", params],
     queryFn: () => getAllDoctor(params),
   });
 }
+
 export function useApproveDoctor() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: approveDoctor,
     onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["doctors"],
-      });
+      queryClient.invalidateQueries({ queryKey: ["doctors"] });
+      queryClient.invalidateQueries({ queryKey: ["analytics"] });
+    },
+  });
+}
+
+export function useUpdateDoctorProfile() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: updateDoctorProfile,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["user"] });
+      queryClient.invalidateQueries({ queryKey: ["doctors"] });
     },
   });
 }
@@ -77,7 +105,8 @@ export function useGetTodayScheduleByDoctor(params: {
   limit?: number;
 }) {
   return useQuery({
-    queryKey: ["schedule", params],
+    queryKey: ["schedule", "today", params],
     queryFn: () => getTodayScheduleByDoctor(params),
+    enabled: !!params.doctorId,
   });
 }

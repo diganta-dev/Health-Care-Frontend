@@ -22,18 +22,17 @@ import {
   FieldSeparator,
 } from "../ui/field";
 import { Input } from "../ui/input";
-import { loginSchema, registerSchema } from "@/validation";
-import { useGoogleOAuth, useLogin, useRegister } from "@/hooks";
+import { useRegister } from "@/hooks";
+import { getApiErrorMessage } from "@/lib/apiClient";
+import { registerSchema } from "@/validation";
 import { useRouter } from "next/navigation";
 import { toast } from "../ui/toast";
-import { GoogleLogin } from "@react-oauth/google";
 import { GoogleLoginButton } from "../module/google-login/GoogleLoin";
 
 export default function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const { mutate: register, isPending: registerPending } = useRegister();
-  const { mutate: googleLogin } = useGoogleOAuth();
   const router = useRouter();
 
   const form = useForm({
@@ -76,8 +75,10 @@ export default function RegisterForm() {
         onError: (error) => {
           toast.add({
             title: "Registration Failed",
-            description:
-              error.message || "Please check your information and try again",
+            description: getApiErrorMessage(
+              error,
+              "Please check your information and try again.",
+            ),
             type: "error",
           });
         },

@@ -1,10 +1,12 @@
 import {
   createSchedule,
   deleteSchedule,
+  getAllSchedules,
   getMySchedules,
   publishSchedule,
+  updateSchedule,
 } from "@/api";
-import { ScheduleParams } from "@/types";
+import type { ScheduleParams, UpdateSchedulePayload } from "@/types";
 import {
   useMutation,
   useQuery,
@@ -19,21 +21,55 @@ export function useCreateSchedule() {
     mutationFn: createSchedule,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["schedules"] });
+      queryClient.invalidateQueries({ queryKey: ["schedule"] });
+      queryClient.invalidateQueries({ queryKey: ["analytics"] });
     },
   });
 }
 
 export function useMySchedules(params: ScheduleParams) {
   return useQuery({
-    queryKey: ["schedules", params],
+    queryKey: ["schedules", "my", params],
     queryFn: () => getMySchedules(params),
   });
 }
 
 export function useSuspenseMySchedules(params: ScheduleParams) {
   return useSuspenseQuery({
-    queryKey: ["schedules", params],
+    queryKey: ["schedules", "my", params],
     queryFn: () => getMySchedules(params),
+  });
+}
+
+export function useAllSchedules(params: ScheduleParams) {
+  return useQuery({
+    queryKey: ["schedules", "all", params],
+    queryFn: () => getAllSchedules(params),
+  });
+}
+
+export function useSuspenseAllSchedules(params: ScheduleParams) {
+  return useSuspenseQuery({
+    queryKey: ["schedules", "all", params],
+    queryFn: () => getAllSchedules(params),
+  });
+}
+
+export function useUpdateSchedule() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      scheduleId,
+      payload,
+    }: {
+      scheduleId: string;
+      payload: UpdateSchedulePayload;
+    }) => updateSchedule(scheduleId, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["schedules"] });
+      queryClient.invalidateQueries({ queryKey: ["schedule"] });
+    },
   });
 }
 
@@ -44,6 +80,8 @@ export function usePublishSchedule() {
     mutationFn: publishSchedule,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["schedules"] });
+      queryClient.invalidateQueries({ queryKey: ["schedule"] });
+      queryClient.invalidateQueries({ queryKey: ["analytics"] });
     },
   });
 }
@@ -55,6 +93,8 @@ export function useDeleteSchedule() {
     mutationFn: deleteSchedule,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["schedules"] });
+      queryClient.invalidateQueries({ queryKey: ["schedule"] });
+      queryClient.invalidateQueries({ queryKey: ["analytics"] });
     },
   });
 }

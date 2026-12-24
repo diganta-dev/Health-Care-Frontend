@@ -1,9 +1,10 @@
 import apiClient from "@/lib/apiClient";
-import {
+import type {
   ApiResponse,
   CreateSchedulePayload,
   Schedule,
   ScheduleParams,
+  UpdateSchedulePayload,
 } from "@/types";
 
 export function createSchedule(payload: CreateSchedulePayload) {
@@ -19,6 +20,31 @@ export function getMySchedules(params: ScheduleParams) {
   });
 }
 
+export function getAllSchedules(params: ScheduleParams) {
+  return apiClient<ApiResponse<Schedule[]>>("/schedule/get-all-schedules", {
+    params,
+  });
+}
+
+export function getScheduleById(scheduleId: string) {
+  return apiClient<ApiResponse<Schedule>>(
+    `/schedule/get-schedule/${scheduleId}`,
+  );
+}
+
+export function updateSchedule(
+  scheduleId: string,
+  payload: UpdateSchedulePayload,
+) {
+  return apiClient<ApiResponse<Schedule>>(
+    `/schedule/update-schedule/${scheduleId}`,
+    {
+      method: "PATCH",
+      body: payload,
+    },
+  );
+}
+
 export function publishSchedule(scheduleId: string) {
   return apiClient<ApiResponse<Schedule>>(
     `/schedule/publish-schedule/${scheduleId}`,
@@ -27,7 +53,10 @@ export function publishSchedule(scheduleId: string) {
 }
 
 export function deleteSchedule(scheduleId: string) {
-  return apiClient<ApiResponse<Schedule>>(`/schedule/${scheduleId}`, {
-    method: "DELETE",
-  });
+  return apiClient<ApiResponse<Schedule>>(
+    `/schedule/delete-schedule/${scheduleId}`,
+    {
+      method: "DELETE",
+    },
+  );
 }

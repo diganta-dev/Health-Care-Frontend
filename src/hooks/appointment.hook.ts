@@ -9,7 +9,9 @@ import {
   getMyAppointments,
   payAppointment,
   updateAppointmentStatus,
+  uploadMedicalRecord,
 } from "@/api/appointment.api";
+import type { AppointmentParams } from "@/types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export function useBookAppointment() {
@@ -35,7 +37,9 @@ export function useCancelAppointment() {
     mutationFn: cancelAppointment,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["appointments"] });
+      queryClient.invalidateQueries({ queryKey: ["payments"] });
       queryClient.invalidateQueries({ queryKey: ["analytics"] });
+      queryClient.invalidateQueries({ queryKey: ["schedule"] });
     },
   });
 }
@@ -57,35 +61,38 @@ export function useUpdateAppointmentStatus() {
   });
 }
 
-export function useGetMyAppointments(params?: {
-  page?: number;
-  limit?: number;
-  status?: string;
-}) {
+export function useUploadMedicalRecord() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      appointmentId,
+      file,
+    }: {
+      appointmentId: string;
+      file: File;
+    }) => uploadMedicalRecord(appointmentId, file),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["appointments"] });
+      queryClient.invalidateQueries({ queryKey: ["appointment"] });
+    },
+  });
+}
+
+export function useGetMyAppointments(params?: AppointmentParams) {
   return useQuery({
     queryKey: ["appointments", "my", params],
     queryFn: () => getMyAppointments(params),
   });
 }
 
-export function useGetDoctorAppointments(params?: {
-  page?: number;
-  limit?: number;
-  status?: string;
-}) {
+export function useGetDoctorAppointments(params?: AppointmentParams) {
   return useQuery({
     queryKey: ["appointments", "doctor", params],
     queryFn: () => getDoctorAppointments(params),
   });
 }
 
-export function useGetAllAppointments(params?: {
-  page?: number;
-  limit?: number;
-  status?: string;
-  doctorEmail?: string;
-  patientEmail?: string;
-}) {
+export function useGetAllAppointments(params?: AppointmentParams) {
   return useQuery({
     queryKey: ["appointments", "all", params],
     queryFn: () => getAllAppointments(params),

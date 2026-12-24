@@ -1,25 +1,17 @@
 "use client";
 
-import React, { ReactNode } from "react";
-import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
 import {
   SidebarInset,
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
-import { DashboardSidebar } from "./dashboard-sidebar";
-import { UserRole } from "@/types";
 import { useMe } from "@/hooks";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  Bell,
-  ChevronRight,
-  Home,
-  ShieldCheck,
-  Stethoscope,
-  User,
-} from "lucide-react";
+import type { UserRole } from "@/types";
+import { ChevronRight, Home, ShieldCheck } from "lucide-react";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { DashboardSidebar } from "./dashboard-sidebar";
 
 export default function DashboardShell({
   children,
@@ -29,21 +21,21 @@ export default function DashboardShell({
   userRole: UserRole;
 }) {
   const { data: meData } = useMe();
-  const user = meData?.data;
+  const effectiveRole: UserRole = meData?.data?.role ?? userRole;
 
   const roleBadgeVariant: Record<
     UserRole,
     { label: string; variant: "default" | "secondary" | "success" }
   > = {
     SUPER_ADMIN: { label: "Super Admin", variant: "default" },
-    ADMIN: { label: "Admin Portal", variant: "default" },
+    ADMIN: { label: "Admin Panel", variant: "default" },
     DOCTOR: { label: "Licensed Physician", variant: "secondary" },
     PATIENT: { label: "Verified Patient", variant: "success" },
   };
 
   return (
     <SidebarProvider>
-      <DashboardSidebar role={userRole} />
+      <DashboardSidebar role={effectiveRole} />
       <SidebarInset className="bg-gradient-to-b from-slate-50 via-slate-50/70 to-slate-100/50 min-h-screen">
         {/* Top Tactile Dashboard Bar */}
         <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-slate-200/90 bg-white/90 px-4 sm:px-6 backdrop-blur-md shadow-skeuo-sm">
@@ -60,18 +52,18 @@ export default function DashboardShell({
               </Link>
               <ChevronRight className="size-3 text-slate-400" />
               <span className="text-slate-900 font-bold capitalize">
-                {userRole.toLowerCase().replace("_", " ")} Workspace
+                {effectiveRole.toLowerCase().replace("_", " ")} Workspace
               </span>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
             <Badge
-              variant={roleBadgeVariant[userRole].variant}
+              variant={roleBadgeVariant[effectiveRole].variant}
               className="hidden sm:inline-flex text-[11px]"
             >
               <ShieldCheck className="size-3" />
-              {roleBadgeVariant[userRole].label}
+              {roleBadgeVariant[effectiveRole].label}
             </Badge>
 
             <Link

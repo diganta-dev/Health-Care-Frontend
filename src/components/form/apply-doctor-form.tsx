@@ -51,8 +51,9 @@ import {
 } from "@/validation/doctor-application.validation";
 import { formatFileSize } from "@/utils";
 import { useApplyAsDoctor } from "@/hooks";
+import { getApiErrorMessage } from "@/lib/apiClient";
+import type { DoctorApplicationData } from "@/types";
 import { toast } from "../ui/toast";
-import { DoctorApplicationData } from "@/types";
 
 //* Data signature
 // {
@@ -159,9 +160,11 @@ export default function DoctorApplyForm() {
           },
           onError: (err) => {
             toast.add({
-              title: "Application failure",
-              description:
-                err.message || "Something went wrong. Please try again",
+              title: "Application Failure",
+              description: getApiErrorMessage(
+                err,
+                "Something went wrong. Please try again.",
+              ),
               type: "error",
             });
           },
@@ -687,7 +690,7 @@ export default function DoctorApplyForm() {
                         <span className="text-destructive">*</span>
                       </FieldLabel>
                       <span className="text-xs text-muted-foreground">
-                        PDF, DOC, DOCX or Image up to {MAX_FILE_SIZE}MB
+                        PDF, JPG, PNG, or WEBP up to {MAX_FILE_SIZE}MB
                       </span>
                     </div>
 
@@ -696,7 +699,7 @@ export default function DoctorApplyForm() {
                       type="file"
                       className="sr-only"
                       name={field.name}
-                      accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"
+                      accept=".pdf,.png,.jpg,.jpeg,.webp"
                       onChange={(e) => {
                         const selected = e.target.files?.[0] ?? null;
 
@@ -801,7 +804,7 @@ export default function DoctorApplyForm() {
                       multiple
                       className="sr-only"
                       name={field.name}
-                      accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"
+                      accept=".pdf,.png,.jpg,.jpeg,.webp"
                       onChange={(e) => {
                         const incoming = Array.from(e.target.files ?? []);
                         if (incoming.length === 0) return;
@@ -888,9 +891,12 @@ export default function DoctorApplyForm() {
             <Button
               type="submit"
               size="lg"
+              disabled={isApplyingAsDoctor}
               className="w-full sm:w-auto min-w-44 font-semibold shadow-sm hover:shadow-md transition-all gap-2"
             >
-              <span>Submit Application</span>
+              <span>
+                {isApplyingAsDoctor ? "Submitting..." : "Submit Application"}
+              </span>
               <ArrowRight className="size-4" />
             </Button>
           </div>

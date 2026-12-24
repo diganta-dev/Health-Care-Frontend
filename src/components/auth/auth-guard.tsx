@@ -1,21 +1,26 @@
 "use client";
+
 import { useMe } from "@/hooks";
-import { useRouter } from "next/navigation";
-import { ReactNode, useEffect } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { type ReactNode, useEffect } from "react";
 import AuthLoading from "./auth-loading";
 
 export default function AuthGuard({ children }: { children: ReactNode }) {
   const { data, isPending, isError } = useMe();
   const router = useRouter();
+  const pathname = usePathname();
   const user = data?.data;
+
   useEffect(() => {
-    if (isPending) {
-      return;
-    }
+    if (isPending) return;
     if (isError || !user?.email) {
-      router.replace("/login");
+      const redirect = pathname
+        ? `?redirect=${encodeURIComponent(pathname)}`
+        : "";
+      router.replace(`/login${redirect}`);
     }
-  }, [isPending, isError, user]);
+  }, [isPending, isError, user, router, pathname]);
+
   if (isPending) {
     return <AuthLoading />;
   }
@@ -23,9 +28,5 @@ export default function AuthGuard({ children }: { children: ReactNode }) {
     return <AuthLoading label="Redirecting to login" />;
   }
 
-  return (
-    <div>
-      <>{children}</>
-    </div>
-  );
+  return <>{children}</>;
 }

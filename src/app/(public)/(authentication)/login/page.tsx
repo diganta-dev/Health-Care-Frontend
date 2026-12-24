@@ -1,6 +1,8 @@
 import LoginForm from "@/components/form/login-form";
-import { Activity, ShieldCheck, Stethoscope } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Activity, ShieldCheck } from "lucide-react";
 import Link from "next/link";
+import { Suspense } from "react";
 
 export default function LoginPage() {
   return (
@@ -25,7 +27,9 @@ export default function LoginPage() {
 
         <div className="flex items-center justify-center py-8">
           <div className="w-full max-w-md">
-            <LoginForm />
+            <Suspense fallback={<Skeleton className="h-[460px] w-full rounded-2xl" />}>
+              <LoginForm />
+            </Suspense>
           </div>
         </div>
 

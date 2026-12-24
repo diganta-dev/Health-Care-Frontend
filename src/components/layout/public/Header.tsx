@@ -1,30 +1,41 @@
 "use client";
 
-import Logo from "@/assets/svg/Logo";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { useLogout, useMe } from "@/hooks";
-import { UserRole } from "@/types";
-import { useQueryClient } from "@tanstack/react-query";
+import type { UserRole } from "@/types";
 import {
   Activity,
-  Calendar,
-  ChevronDown,
   LayoutDashboard,
   LogOut,
   Menu,
+  ShieldCheck,
   Stethoscope,
-  User,
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+
+const DASHBOARD_ROUTE: Record<UserRole, { url: string; label: string }> = {
+  SUPER_ADMIN: { url: "/admin", label: "Admin Panel" },
+  ADMIN: { url: "/admin", label: "Admin Panel" },
+  DOCTOR: { url: "/doctor", label: "Doctor Portal" },
+  PATIENT: { url: "/dashboard", label: "Patient Portal" },
+};
+
+const ROLE_DISPLAY: Record<UserRole, string> = {
+  SUPER_ADMIN: "Super Admin",
+  ADMIN: "Admin",
+  DOCTOR: "Doctor",
+  PATIENT: "Patient",
+};
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
 
   const navLinks = [
     { name: "Home", url: "/" },
@@ -32,37 +43,23 @@ export default function Header() {
     { name: "About Us", url: "/about-us" },
   ];
 
-  const dashboardRoute: Record<UserRole, { url: string; label: string }> = {
-    SUPER_ADMIN: { url: "/admin", label: "Admin Portal" },
-    ADMIN: { url: "/admin", label: "Admin Portal" },
-    DOCTOR: { url: "/doctor", label: "Doctor Portal" },
-    PATIENT: { url: "/dashboard", label: "Patient Portal" },
-  };
-
-  const { data: meData, isLoading } = useMe();
+  const { data: meData, isLoading, isError } = useMe();
   const { mutate: logout, isPending: loggingOut } = useLogout();
-  const queryClient = useQueryClient();
 
-  const user = meData?.data;
+  const user = !isError ? meData?.data : undefined;
   const role: UserRole | undefined = user?.role;
+  const isAdmin = role === "ADMIN" || role === "SUPER_ADMIN";
 
   const handleLogout = () => {
     logout(undefined, {
-      onSuccess: () => {
+      onSettled: () => {
         toast.add({
           title: "Logged Out",
           description: "You have been signed out safely.",
           type: "success",
         });
-        queryClient.removeQueries({ queryKey: ["user"] });
-        window.location.href = "/login";
-      },
-      onError: () => {
-        toast.add({
-          title: "Logout Error",
-          description: "Could not log out. Please try again.",
-          type: "error",
-        });
+        router.push("/login");
+        router.refresh();
       },
     });
   };
@@ -107,6 +104,13 @@ export default function Header() {
 
         {/* Desktop Actions */}
         <div className="hidden items-center gap-3 md:flex">
+          {isLoading && (
+            <div className="flex items-center gap-2">
+              <Skeleton className="h-8.5 w-28 rounded-lg" />
+              <Skeleton className="h-9 w-36 rounded-xl" />
+            </div>
+          )}
+
           {!isLoading && !user && (
             <div className="flex items-center gap-2">
               <Link href="/apply">
@@ -125,34 +129,52 @@ export default function Header() {
 
           {!isLoading && user && role && (
             <div className="flex items-center gap-3">
-              <Link href={dashboardRoute[role].url}>
+              <Link href={DASHBOARD_ROUTE[role].url}>
                 <Button
-                  variant="outline"
+                  variant={isAdmin ? "default" : "outline"}
                   size="sm"
-                  className="border-blue-200 bg-blue-50/50 text-blue-700 hover:bg-blue-100/70"
+                  className={
+                    isAdmin
+                      ? "bg-gradient-to-b from-indigo-600 to-indigo-700 border-indigo-700/30 hover:from-indigo-500 hover:to-indigo-600 text-white"
+                      : "border-blue-200 bg-blue-50/50 text-blue-700 hover:bg-blue-100/70"
+                  }
                 >
-                  <LayoutDashboard className="size-3.5 text-blue-600" />
-                  {dashboardRoute[role].label}
+                  {isAdmin ? (
+                    <ShieldCheck className="size-3.5" />
+                  ) : (
+                    <LayoutDashboard className="size-3.5 text-blue-600" />
+                  )}
+                  {DASHBOARD_ROUTE[role].label}
                 </Button>
               </Link>
 
               <div className="flex items-center gap-2 rounded-xl border border-slate-200/90 bg-gradient-to-b from-white to-slate-50 p-1.5 pr-3 shadow-skeuo-sm">
-                <div className="flex size-7 items-center justify-center rounded-lg bg-gradient-to-b from-blue-600 to-blue-700 text-xs font-bold text-white shadow-skeuo-sm">
-                  {user.name?.charAt(0).toUpperCase() || "U"}
-                </div>
+                {user.imageUrl ? (
+                  <img
+                    src={user.imageUrl}
+                    alt={user.name}
+                    className="size-7 rounded-lg object-cover border border-slate-200"
+                  />
+                ) : (
+                  <div className="flex size-7 items-center justify-center rounded-lg bg-gradient-to-b from-blue-600 to-blue-700 text-xs font-bold text-white shadow-skeuo-sm">
+                    {user.name?.charAt(0).toUpperCase() || "U"}
+                  </div>
+                )}
                 <div className="flex flex-col text-left">
                   <span className="text-xs font-bold text-slate-900 truncate max-w-[120px]">
                     {user.name}
                   </span>
                   <span className="text-[10px] font-semibold text-slate-500 uppercase">
-                    {user.role}
+                    {ROLE_DISPLAY[role]}
                   </span>
                 </div>
                 <button
+                  type="button"
                   onClick={handleLogout}
                   disabled={loggingOut}
                   title="Sign Out"
-                  className="ml-1 rounded-lg p-1 text-slate-400 hover:bg-red-50 hover:text-red-600 transition-colors"
+                  aria-label="Sign Out"
+                  className="ml-1 rounded-lg p-1 text-slate-400 hover:bg-red-50 hover:text-red-600 transition-colors disabled:opacity-50"
                 >
                   <LogOut className="size-3.5" />
                 </button>
@@ -163,7 +185,9 @@ export default function Header() {
 
         {/* Mobile Hamburger Button */}
         <button
+          type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          aria-label="Toggle Menu"
           className="flex size-10 items-center justify-center rounded-xl border border-slate-200 bg-white p-2 text-slate-700 shadow-skeuo-sm md:hidden"
         >
           {mobileMenuOpen ? (
@@ -194,7 +218,9 @@ export default function Header() {
             ))}
 
             <div className="mt-3 pt-3 border-t border-slate-200">
-              {!user ? (
+              {isLoading ? (
+                <Skeleton className="h-10 w-full rounded-xl" />
+              ) : !user ? (
                 <div className="flex flex-col gap-2">
                   <Link href="/login" onClick={() => setMobileMenuOpen(false)}>
                     <Button variant="default" className="w-full">
@@ -212,17 +238,22 @@ export default function Header() {
                 <div className="flex flex-col gap-2">
                   {role && (
                     <Link
-                      href={dashboardRoute[role].url}
+                      href={DASHBOARD_ROUTE[role].url}
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       <Button variant="default" className="w-full">
-                        <LayoutDashboard className="size-4" />
-                        Go to {dashboardRoute[role].label}
+                        {isAdmin ? (
+                          <ShieldCheck className="size-4" />
+                        ) : (
+                          <LayoutDashboard className="size-4" />
+                        )}
+                        Go to {DASHBOARD_ROUTE[role].label}
                       </Button>
                     </Link>
                   )}
                   <Button
                     variant="softDestructive"
+                    disabled={loggingOut}
                     onClick={() => {
                       setMobileMenuOpen(false);
                       handleLogout();

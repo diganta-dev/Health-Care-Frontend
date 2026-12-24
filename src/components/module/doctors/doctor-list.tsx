@@ -1,28 +1,28 @@
 "use client";
 
-import React, { useState, useDeferredValue } from "react";
-import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { useGetAllPublicDoctors } from "@/hooks";
-import { PublicDoctorParams } from "@/types";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
-  Award,
+  useGetAllPublicDoctors,
+  useGetAvailableDoctorsToday,
+} from "@/hooks";
+import { getApiErrorMessage } from "@/lib/apiClient";
+import type { PublicDoctorParams } from "@/types";
+import {
   BriefcaseBusiness,
-  CheckCircle2,
+  CalendarCheck,
   ChevronLeft,
   ChevronRight,
   GraduationCap,
-  MapPin,
   Search,
   ShieldCheck,
   Stethoscope,
-  Wallet,
 } from "lucide-react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useDeferredValue, useState } from "react";
 
 const SPECIALIZATIONS = [
   "All",
@@ -40,6 +40,7 @@ export default function PublicDoctorList() {
 
   const [searchTerm, setSearchTerm] = useState(initialSearch);
   const [selectedSpecialization, setSelectedSpecialization] = useState("All");
+  const [availableTodayOnly, setAvailableTodayOnly] = useState(false);
   const [page, setPage] = useState(1);
 
   const deferredSearch = useDeferredValue(searchTerm);
@@ -52,10 +53,16 @@ export default function PublicDoctorList() {
       selectedSpecialization !== "All" ? selectedSpecialization : undefined,
   };
 
-  const { data, isLoading, isError, error, refetch } =
-    useGetAllPublicDoctors(queryParams);
+  const allQuery = useGetAllPublicDoctors(queryParams);
+  const todayQuery = useGetAvailableDoctorsToday(
+    queryParams,
+    availableTodayOnly,
+  );
 
-  const doctors = data?.data ?? [];
+  const activeQuery = availableTodayOnly ? todayQuery : allQuery;
+  const { data, isLoading, isError, error, refetch } = activeQuery;
+
+  const doctors = Array.isArray(data?.data) ? data.data : [];
   const meta = data?.meta;
   const totalPages = meta?.totalPages ?? 1;
 
@@ -69,19 +76,34 @@ export default function PublicDoctorList() {
       {/* Search & Filter Bar */}
       <div className="rounded-2xl border border-slate-200/90 bg-gradient-to-b from-white to-slate-50/70 p-4 sm:p-6 shadow-skeuo">
         <div className="flex flex-col gap-4">
-          {/* Tactile Search Input */}
-          <div className="relative">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4.5 text-slate-400" />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => {
-                setSearchTerm(e.target.value);
+          <div className="flex flex-col sm:flex-row gap-3">
+            {/* Tactile Search Input */}
+            <div className="relative flex-1">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4.5 text-slate-400" />
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value);
+                  setPage(1);
+                }}
+                placeholder="Search by physician name, degree, or specialty..."
+                className="h-11 w-full rounded-xl border border-slate-300/80 bg-gradient-to-b from-slate-100/60 to-white pl-10 pr-4 text-sm text-slate-900 shadow-skeuo-inset transition-all outline-none placeholder:text-slate-400 focus-visible:border-blue-600 focus-visible:ring-3 focus-visible:ring-blue-500/20"
+              />
+            </div>
+
+            <Button
+              type="button"
+              variant={availableTodayOnly ? "secondary" : "outline"}
+              className="h-11 shrink-0"
+              onClick={() => {
+                setAvailableTodayOnly((prev) => !prev);
                 setPage(1);
               }}
-              placeholder="Search by physician name, degree, or specialty..."
-              className="h-11 w-full rounded-xl border border-slate-300/80 bg-gradient-to-b from-slate-100/60 to-white pl-10 pr-4 text-sm text-slate-900 shadow-skeuo-inset transition-all outline-none placeholder:text-slate-400 focus-visible:border-blue-600 focus-visible:ring-3 focus-visible:ring-blue-500/20"
-            />
+            >
+              <CalendarCheck className="size-4" />
+              <span>Available Today</span>
+            </Button>
           </div>
 
           {/* Specialization Filter Pills */}
@@ -94,6 +116,7 @@ export default function PublicDoctorList() {
               return (
                 <button
                   key={spec}
+                  type="button"
                   onClick={() => handleSpecializationChange(spec)}
                   className={`rounded-full px-3.5 py-1 text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                     isSelected
@@ -139,11 +162,10 @@ export default function PublicDoctorList() {
       {!isLoading && isError && (
         <ErrorState
           title="Could Not Load Doctors"
-          message={
-            error instanceof Error
-              ? error.message
-              : "Unable to connect to the healthcare backend service."
-          }
+          message={getApiErrorMessage(
+            error,
+            "Unable to connect to the healthcare backend service.",
+          )}
           onRetry={() => refetch()}
         />
       )}
@@ -153,11 +175,17 @@ export default function PublicDoctorList() {
         <EmptyState
           icon={Stethoscope}
           title="No Doctors Found"
-          description="We couldn't find any verified specialists matching your criteria. Try adjusting your search keywords or specialty filter."
+          description={
+            availableTodayOnly
+              ? "No physicians currently have open slots remaining today. Try turning off the Available Today filter."
+              : "We couldn't find any verified specialists matching your criteria. Try adjusting your search keywords or specialty filter."
+          }
           actionLabel="Clear Filters"
           onAction={() => {
             setSearchTerm("");
             setSelectedSpecialization("All");
+            setAvailableTodayOnly(false);
+            setPage(1);
           }}
         />
       )}
@@ -175,6 +203,7 @@ export default function PublicDoctorList() {
                     .join("")
                     .toUpperCase()
                 : "DR";
+              const todaySlotCount = doctor.schedules?.length ?? 0;
 
               return (
                 <div
@@ -184,16 +213,22 @@ export default function PublicDoctorList() {
                   <div className="space-y-4">
                     {/* Header: Avatar, Name, BMDC badge */}
                     <div className="flex items-start gap-3.5">
-                      <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-blue-200 bg-gradient-to-b from-blue-600 to-blue-700 text-lg font-black text-white shadow-skeuo-btn-primary">
-                        {initials}
-                      </div>
+                      {doctor.user?.imageUrl ? (
+                        <img
+                          src={doctor.user.imageUrl}
+                          alt={doctor.name}
+                          className="size-14 shrink-0 rounded-2xl border border-slate-200 object-cover shadow-skeuo-sm"
+                        />
+                      ) : (
+                        <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-blue-200 bg-gradient-to-b from-blue-600 to-blue-700 text-lg font-black text-white shadow-skeuo-btn-primary">
+                          {initials}
+                        </div>
+                      )}
 
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5">
-                          <h3 className="text-base font-bold text-slate-900 truncate">
-                            {doctor.name}
-                          </h3>
-                        </div>
+                        <h3 className="text-base font-bold text-slate-900 truncate">
+                          {doctor.name}
+                        </h3>
                         <p className="flex items-center gap-1 text-xs font-semibold text-teal-700">
                           <Stethoscope className="size-3 shrink-0" />
                           <span className="truncate">
@@ -234,12 +269,20 @@ export default function PublicDoctorList() {
                         <p className="text-sm font-black text-slate-900">
                           {doctor.consultationFee
                             ? `৳${doctor.consultationFee}`
-                            : "Free"}
+                            : "Not set"}
                         </p>
                       </div>
-                      <span className="rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-[10px] font-bold text-teal-700 shadow-skeuo-sm">
-                        Available Today
-                      </span>
+                      {availableTodayOnly || todaySlotCount > 0 ? (
+                        <span className="rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-[10px] font-bold text-teal-700 shadow-skeuo-sm">
+                          {todaySlotCount > 0
+                            ? `${todaySlotCount} Slot${todaySlotCount > 1 ? "s" : ""} Today`
+                            : "Available Today"}
+                        </span>
+                      ) : (
+                        <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[10px] font-semibold text-slate-600">
+                          View Availability
+                        </span>
+                      )}
                     </div>
                   </div>
 

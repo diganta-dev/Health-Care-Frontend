@@ -12,6 +12,18 @@ export const adminRoutes = [
         title: "Doctor Approvals",
         url: `${prefix}/approve-doctor`,
       },
+      {
+        title: "All Appointments",
+        url: `${prefix}/appointments`,
+      },
+      {
+        title: "All Schedules",
+        url: `${prefix}/schedules`,
+      },
+      {
+        title: "Payments & Invoices",
+        url: `${prefix}/payments`,
+      },
     ],
   },
   {

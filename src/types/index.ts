@@ -6,3 +6,5 @@ export * from "./sidebar.type";
 export * from "./schedule.type";
 export * from "./appointment.type";
 export * from "./analytics.type";
+export * from "./payment.type";
+export * from "./prescription.type";

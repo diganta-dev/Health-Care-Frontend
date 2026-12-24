@@ -100,15 +100,23 @@ export default async function DoctorProfilePage({
           <CardContent className="p-6 sm:p-8">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
               {/* Avatar */}
-              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-primary text-2xl font-bold text-primary-foreground">
-                {getInitials(doctor.name)}
-              </div>
+              {doctor.user?.imageUrl ? (
+                <img
+                  src={doctor.user.imageUrl}
+                  alt={doctor.name}
+                  className="h-20 w-20 shrink-0 rounded-2xl border border-border object-cover"
+                />
+              ) : (
+                <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-primary text-2xl font-bold text-primary-foreground">
+                  {getInitials(doctor.name)}
+                </div>
+              )}
 
               {/* Name + badges */}
               <div className="flex-1 space-y-2.5">
                 <div>
                   <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                    Dr. {doctor.name}
+                    {doctor.name}
                   </h1>
                   <p className="mt-0.5 text-sm text-muted-foreground">
                     {doctor.specialization} &middot; Practicing since{" "}
@@ -333,7 +341,10 @@ export default async function DoctorProfilePage({
                   </p>
                 )}
 
-                <DoctorBooking doctorId={doctor.id}></DoctorBooking>
+                <DoctorBooking
+                  doctorId={doctor.id}
+                  initialSchedules={doctor.schedules ?? []}
+                />
               </CardContent>
             </Card>
 

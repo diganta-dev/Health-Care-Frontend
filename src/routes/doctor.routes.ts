@@ -9,8 +9,16 @@ export const doctorRoutes = [
         url: `${prefix}`,
       },
       {
+        title: "Appointments",
+        url: `${prefix}/appointments`,
+      },
+      {
         title: "Schedules & Availability",
         url: `${prefix}/schedules`,
+      },
+      {
+        title: "Profile Settings",
+        url: `${prefix}/profile`,
       },
     ],
   },

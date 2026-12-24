@@ -1,9 +1,17 @@
 "use client";
 
+import { useLogin } from "@/hooks";
+import { getApiErrorMessage } from "@/lib/apiClient";
+import { getSafeRedirectPath } from "@/lib/auth-token";
+import type { ApiResponse, User, UserRole } from "@/types";
+import { loginSchema } from "@/validation";
 import { useForm } from "@tanstack/react-form";
+import { useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, Eye, EyeClosed, Loader2 } from "lucide-react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { GoogleLoginButton } from "../module/google-login/GoogleLoin";
 import { Button } from "../ui/button";
 import {
   Card,
@@ -21,18 +29,21 @@ import {
   FieldSeparator,
 } from "../ui/field";
 import { Input } from "../ui/input";
-import { loginSchema } from "@/validation";
-import { useGoogleOAuth, useLogin } from "@/hooks";
-import { useRouter } from "next/navigation";
 import { toast } from "../ui/toast";
-import { GoogleLogin } from "@react-oauth/google";
-import { GoogleLoginButton } from "../module/google-login/GoogleLoin";
+
+const ROLE_HOME: Record<UserRole, string> = {
+  SUPER_ADMIN: "/admin",
+  ADMIN: "/admin",
+  DOCTOR: "/doctor",
+  PATIENT: "/dashboard",
+};
 
 export default function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const { mutate: login, isPending: loginPending } = useLogin();
-
+  const queryClient = useQueryClient();
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   const form = useForm({
     defaultValues: {
@@ -46,24 +57,36 @@ export default function LoginForm() {
     },
     onSubmit: ({ value }) => {
       const loginData = {
-        email: value.email,
+        email: value.email.trim().toLowerCase(),
         password: value.password,
       };
 
       login(loginData, {
-        onSuccess: (res) => {
+        onSuccess: () => {
+          const cachedUser = queryClient.getQueryData<ApiResponse<User>>([
+            "user",
+          ])?.data;
+          const redirectTo = getSafeRedirectPath(searchParams.get("redirect"));
+          const destination =
+            redirectTo || (cachedUser?.role ? ROLE_HOME[cachedUser.role] : "/");
+
           toast.add({
-            title: "Login Successfully",
-            description: "Welcome back ",
+            title: "Login Successful",
+            description: cachedUser?.name
+              ? `Welcome back, ${cachedUser.name}!`
+              : "Welcome back!",
             type: "success",
           });
-          router.push("/");
+          router.push(destination);
+          router.refresh();
         },
         onError: (error) => {
           toast.add({
             title: "Login Failed",
-            description:
-              error.message || "Please check your email and password",
+            description: getApiErrorMessage(
+              error,
+              "Please check your email and password.",
+            ),
             type: "error",
           });
         },
@@ -196,7 +219,7 @@ export default function LoginForm() {
 
         {/* Google Login */}
         <div className="flex justify-center w-full">
-          <GoogleLoginButton></GoogleLoginButton>
+          <GoogleLoginButton />
         </div>
       </CardContent>
 

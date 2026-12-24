@@ -1,6 +1,5 @@
 "use client";
 
-import { cn } from "cn";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { ArrowRight, Loader2, RefreshCw, ShieldCheck } from "lucide-react";
 import Link from "next/link";
@@ -23,6 +22,7 @@ import {
 } from "@/components/ui/input-otp";
 import { toast } from "@/components/ui/toast";
 import { useVerifyAccount, useVerifyDoctorAccount } from "@/hooks";
+import { getApiErrorMessage } from "@/lib/apiClient";
 
 export type VerifyAccountMode = "doctor" | "patient";
 
@@ -58,7 +58,6 @@ export function VerifyAccountForm({
 
   const [otp, setOtp] = useState("");
   const [countdown, setCountdown] = useState(60);
-  const [isResending, setIsResending] = useState(false);
   const patientMutation = useVerifyAccount();
   const doctorMutation = useVerifyDoctorAccount();
 
@@ -118,29 +117,31 @@ export function VerifyAccountForm({
 
         if (mode === "doctor") {
           toast.add({
-            title: "Verification Successful",
+            title: "Email Verified Successfully",
             description:
-              "An admin will approve your account. This may take time. Please check your email in few days",
+              "Your application is now awaiting admin review. Credentials will be emailed once approved.",
             type: "success",
           });
-          router.push("/");
+          router.push("/login");
 
           return;
         }
 
         toast.add({
           title: "Verification Successful",
-          description: "Welcome onboard",
+          description: "Your account is ready. Welcome onboard!",
           type: "success",
         });
-        router.push("/");
+        router.push("/dashboard");
+        router.refresh();
       },
       onError: (error) => {
         toast.add({
           title: "Verification Failed",
-          description:
-            error.message ||
+          description: getApiErrorMessage(
+            error,
             "Invalid or expired verification code. Please try again.",
+          ),
           type: "error",
         });
       },
@@ -148,35 +149,17 @@ export function VerifyAccountForm({
   };
 
   const handleResend = async () => {
-    if (countdown > 0 || isResending) return;
+    if (countdown > 0) return;
 
-    if (!email) {
-      toast.add({
-        title: "Missing Email",
-        description: "No email address found to resend code to.",
-        type: "error",
-      });
-      return;
-    }
-
-    setIsResending(true);
-    try {
-      toast.add({
-        title: "Code Resent",
-        description: `A new verification code was sent to ${email}.`,
-        type: "success",
-      });
-      setCountdown(60);
-    } catch {
-      toast.add({
-        title: "Failed to Resend",
-        description:
-          "Could not send verification code. Please try again later.",
-        type: "error",
-      });
-    } finally {
-      setIsResending(false);
-    }
+    toast.add({
+      title: "Re-submit to Receive a New OTP",
+      description:
+        mode === "doctor"
+          ? "If your OTP expired after 5 minutes, please re-apply with your email after the window closes."
+          : "If your OTP expired after 5 minutes, please submit the registration form again to receive a fresh code.",
+      type: "info",
+    });
+    setCountdown(60);
   };
 
   return (
@@ -264,14 +247,12 @@ export function VerifyAccountForm({
             <span>Didn&apos;t receive the code?</span>
             <button
               type="button"
-              disabled={countdown > 0 || isResending}
+              disabled={countdown > 0}
               onClick={handleResend}
               className="inline-flex items-center gap-1.5 font-semibold text-primary hover:underline underline-offset-4 disabled:pointer-events-none disabled:opacity-50 transition-colors cursor-pointer"
             >
-              <RefreshCw
-                className={cn("size-3.5", isResending && "animate-spin")}
-              />
-              {countdown > 0 ? `Resend in ${countdown}s` : "Resend code"}
+              <RefreshCw className="size-3.5" />
+              {countdown > 0 ? `Resend in ${countdown}s` : "Resend info"}
             </button>
           </div>
 

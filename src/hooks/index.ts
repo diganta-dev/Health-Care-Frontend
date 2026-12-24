@@ -3,3 +3,5 @@ export * from "./doctor.hook";
 export * from "./schedule.hook";
 export * from "./appointment.hook";
 export * from "./analytics.hook";
+export * from "./payment.hook";
+export * from "./prescription.hook";

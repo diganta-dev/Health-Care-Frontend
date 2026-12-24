@@ -1,19 +1,18 @@
 "use client";
 
-import React from "react";
-import Link from "next/link";
+import { StatsCard } from "@/components/dashboard/stats-card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
+import { toast } from "@/components/ui/toast";
 import {
   useDoctorAnalytics,
   useGetDoctorAppointments,
   useMe,
   useUpdateAppointmentStatus,
 } from "@/hooks";
-import { StatsCard } from "@/components/dashboard/stats-card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
-import { EmptyState } from "@/components/ui/empty-state";
-import { toast } from "@/components/ui/toast";
+import { getApiErrorMessage } from "@/lib/apiClient";
 import { format } from "date-fns";
 import {
   Activity,
@@ -21,20 +20,19 @@ import {
   Calendar,
   CalendarCheck,
   CheckCircle2,
-  Clock,
-  CreditCard,
-  FileCheck2,
   Plus,
   Radio,
-  ShieldCheck,
   Stethoscope,
+  UserCog,
   Users,
   Video,
   Wallet,
-  XCircle,
 } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export default function DoctorOverviewPage() {
+  const router = useRouter();
   const { data: meData } = useMe();
   const { data: analyticsData, isLoading: analyticsLoading } =
     useDoctorAnalytics();
@@ -46,7 +44,9 @@ export default function DoctorOverviewPage() {
 
   const doctorName = meData?.data?.name || "Doctor";
   const analytics = analyticsData?.data;
-  const recentConsultations = appointmentsData?.data?.appointments || [];
+  const recentConsultations = Array.isArray(appointmentsData?.data)
+    ? appointmentsData.data
+    : [];
 
   const handleUpdateStatus = (
     appointmentId: string,
@@ -62,10 +62,13 @@ export default function DoctorOverviewPage() {
             type: "success",
           });
         },
-        onError: (err: any) => {
+        onError: (err) => {
           toast.add({
             title: "Update Failed",
-            description: err?.message || "Could not update appointment status.",
+            description: getApiErrorMessage(
+              err,
+              "Could not update appointment status.",
+            ),
             type: "error",
           });
         },
@@ -84,15 +87,25 @@ export default function DoctorOverviewPage() {
               <span>Physician Clinical Workspace</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
-              Dr. {doctorName}
+              {doctorName}
             </h1>
             <p className="text-xs sm:text-sm text-teal-200/90 max-w-xl">
-              Manage patient consultation schedules, review upcoming clinical
-              sessions, and track professional earnings.
+              Manage patient consultation schedules, run clinical sessions,
+              issue digital prescriptions, and track earnings.
             </p>
           </div>
 
           <div className="flex flex-wrap gap-2.5 shrink-0">
+            <Link href="/doctor/appointments">
+              <Button
+                variant="outline"
+                size="sm"
+                className="border-teal-400/30 bg-teal-950/40 text-white hover:bg-teal-900/60"
+              >
+                <Users className="size-4" />
+                Appointments
+              </Button>
+            </Link>
             <Link href="/doctor/schedules">
               <Button
                 variant="default"
@@ -160,13 +173,13 @@ export default function DoctorOverviewPage() {
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <Users className="size-4.5 text-teal-600" />
-              <span>Upcoming Patient Consultations</span>
+              <span>Recent Patient Consultations</span>
             </h2>
             <Link
-              href="/doctor/schedules"
+              href="/doctor/appointments"
               className="text-xs font-semibold text-blue-600 hover:underline flex items-center gap-1"
             >
-              <span>View All Schedules</span>
+              <span>View All Appointments</span>
               <ArrowRight className="size-3" />
             </Link>
           </div>
@@ -183,7 +196,7 @@ export default function DoctorOverviewPage() {
               title="No Patient Consultations Scheduled"
               description="You have no patient bookings in queue. Make sure your consultation schedules are set to 'Published' status."
               actionLabel="Create & Publish Schedule"
-              onAction={() => (window.location.href = "/doctor/schedules")}
+              onAction={() => router.push("/doctor/schedules")}
             />
           ) : (
             <div className="space-y-3">
@@ -191,6 +204,8 @@ export default function DoctorOverviewPage() {
                 const isConfirmed = apt.status === "CONFIRMED";
                 const isOngoing = apt.status === "ONGOING";
                 const isCompleted = apt.status === "COMPLETED";
+                const isPending = apt.status === "PENDING";
+                const isCancelled = apt.status === "CANCELLED";
 
                 return (
                   <div
@@ -202,35 +217,49 @@ export default function DoctorOverviewPage() {
                         <Users className="size-5" />
                       </div>
                       <div className="space-y-0.5">
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <h4 className="text-sm font-bold text-slate-900">
-                            Patient: {apt.patient?.name || "Patient User"}
+                            {apt.patient?.name || "Patient"}
                           </h4>
+                          {apt.serialNumber && (
+                            <Badge variant="softInfo">#{apt.serialNumber}</Badge>
+                          )}
+                          {isPending && (
+                            <Badge variant="warning">Pending Payment</Badge>
+                          )}
                           {isConfirmed && (
                             <Badge variant="success">Confirmed</Badge>
                           )}
                           {isOngoing && (
                             <Badge variant="default" className="animate-pulse">
-                              Consultation in Progress
+                              In Progress
                             </Badge>
                           )}
                           {isCompleted && (
                             <Badge variant="outline">Completed</Badge>
                           )}
+                          {isCancelled && (
+                            <Badge variant="destructive">Cancelled</Badge>
+                          )}
                         </div>
                         <p className="text-xs text-slate-500">
-                          {apt.schedule?.startDateTime
+                          {apt.joiningTime
                             ? format(
-                                new Date(apt.schedule.startDateTime),
+                                new Date(apt.joiningTime),
                                 "MMM d, yyyy • h:mm a",
                               )
-                            : "Scheduled window"}
+                            : apt.schedule?.startDateTime
+                              ? format(
+                                  new Date(apt.schedule.startDateTime),
+                                  "MMM d, yyyy • h:mm a",
+                                )
+                              : "Scheduled window"}
                         </p>
                       </div>
                     </div>
 
                     {/* Status updater actions */}
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
                       {isConfirmed && (
                         <Button
                           variant="secondary"
@@ -257,18 +286,19 @@ export default function DoctorOverviewPage() {
                         </Button>
                       )}
 
-                      {apt.schedule?.meetingLink && (
-                        <a
-                          href={apt.schedule.meetingLink}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          <Button variant="outline" size="xs">
-                            <Video className="size-3" />
-                            Join Video
-                          </Button>
-                        </a>
-                      )}
+                      {(isConfirmed || isOngoing) &&
+                        apt.schedule?.meetingLink && (
+                          <a
+                            href={apt.schedule.meetingLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <Button variant="outline" size="xs">
+                              <Video className="size-3" />
+                              Join Video
+                            </Button>
+                          </a>
+                        )}
                     </div>
                   </div>
                 );
@@ -284,7 +314,7 @@ export default function DoctorOverviewPage() {
             <span>Physician Toolkit</span>
           </h2>
 
-          <div className="rounded-2xl border border-slate-200/90 bg-gradient-to-b from-white to-slate-50/70 p-5 shadow-skeuo space-y-4">
+          <div className="rounded-2xl border border-slate-200/90 bg-gradient-to-b from-white to-slate-50/70 p-5 shadow-skeuo space-y-3">
             <Link
               href="/doctor/schedules"
               className="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-white shadow-skeuo-sm hover:border-teal-300 hover:shadow-skeuo transition-all group"
@@ -297,29 +327,47 @@ export default function DoctorOverviewPage() {
                   Manage Availability
                 </h4>
                 <p className="text-[11px] text-slate-500">
-                  Create & publish consultation slots
+                  Create, edit & publish slots
                 </p>
               </div>
               <ArrowRight className="size-3.5 text-slate-400 group-hover:text-teal-600 group-hover:translate-x-0.5 transition-all" />
             </Link>
 
-            <div className="rounded-xl border border-slate-200/80 bg-slate-50 p-3.5 shadow-skeuo-inset-sm text-xs text-slate-600 space-y-1.5">
-              <span className="font-bold text-slate-900 block">
-                Physician Guidelines:
-              </span>
-              <p>
-                &bull; Set start and end times accurately for automatic slot
-                calculation.
-              </p>
-              <p>
-                &bull; Draft schedules are hidden from the public until you
-                click &quot;Publish&quot;.
-              </p>
-              <p>
-                &bull; Ensure your Google Meet or telemedicine link is active
-                and valid.
-              </p>
-            </div>
+            <Link
+              href="/doctor/appointments"
+              className="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-white shadow-skeuo-sm hover:border-blue-300 hover:shadow-skeuo transition-all group"
+            >
+              <div className="flex size-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 border border-blue-200 shadow-skeuo-inset-sm group-hover:scale-105 transition-transform">
+                <Users className="size-5" />
+              </div>
+              <div className="flex-1">
+                <h4 className="text-xs font-bold text-slate-900">
+                  Appointments & Prescriptions
+                </h4>
+                <p className="text-[11px] text-slate-500">
+                  Manage visits & issue PDF Rx
+                </p>
+              </div>
+              <ArrowRight className="size-3.5 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all" />
+            </Link>
+
+            <Link
+              href="/doctor/profile"
+              className="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-white shadow-skeuo-sm hover:border-indigo-300 hover:shadow-skeuo transition-all group"
+            >
+              <div className="flex size-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-200 shadow-skeuo-inset-sm group-hover:scale-105 transition-transform">
+                <UserCog className="size-5" />
+              </div>
+              <div className="flex-1">
+                <h4 className="text-xs font-bold text-slate-900">
+                  Update Profile
+                </h4>
+                <p className="text-[11px] text-slate-500">
+                  Edit bio, consultation fee & photo
+                </p>
+              </div>
+              <ArrowRight className="size-3.5 text-slate-400 group-hover:text-indigo-600 group-hover:translate-x-0.5 transition-all" />
+            </Link>
           </div>
         </div>
       </div>

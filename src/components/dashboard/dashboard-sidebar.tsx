@@ -1,8 +1,5 @@
 "use client";
 
-import React from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import {
   Sidebar,
   SidebarContent,
@@ -16,27 +13,25 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
-import { adminRoutes, doctorRoutes, patientRoutes } from "@/routes";
-import { UserRole } from "@/types";
-import { useLogout, useMe } from "@/hooks";
-import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/components/ui/toast";
+import { useLogout, useMe } from "@/hooks";
+import { adminRoutes, doctorRoutes, patientRoutes } from "@/routes";
+import type { UserRole } from "@/types";
 import {
   Activity,
-  Award,
   Calendar,
-  CheckCircle2,
+  CalendarCheck,
   Clock,
   Compass,
+  CreditCard,
   FileCheck2,
-  Home,
   LayoutDashboard,
   LogOut,
-  ShieldCheck,
   Stethoscope,
-  User,
-  Users,
+  UserCog,
 } from "lucide-react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 
 const sideBarRoutes: Record<UserRole, typeof adminRoutes> = {
   SUPER_ADMIN: adminRoutes,
@@ -45,7 +40,6 @@ const sideBarRoutes: Record<UserRole, typeof adminRoutes> = {
   PATIENT: patientRoutes,
 };
 
-// Route to icon mapping
 const getRouteIcon = (url: string) => {
   if (url === "/admin" || url === "/doctor" || url === "/dashboard") {
     return LayoutDashboard;
@@ -53,30 +47,34 @@ const getRouteIcon = (url: string) => {
   if (url.includes("approve-doctor")) return FileCheck2;
   if (url.includes("schedules")) return Calendar;
   if (url.includes("my-appointments")) return Clock;
+  if (url.includes("appointments")) return CalendarCheck;
+  if (url.includes("payments")) return CreditCard;
+  if (url.includes("profile")) return UserCog;
   if (url.includes("doctors")) return Stethoscope;
   return Compass;
 };
 
 export function DashboardSidebar({ role }: { role: UserRole }) {
-  const routes = sideBarRoutes[role] || [];
   const pathname = usePathname();
+  const router = useRouter();
 
   const { data: meData } = useMe();
   const { mutate: logout, isPending: loggingOut } = useLogout();
-  const queryClient = useQueryClient();
 
   const user = meData?.data;
+  const effectiveRole: UserRole = user?.role ?? role;
+  const routes = sideBarRoutes[effectiveRole] || [];
 
   const handleLogout = () => {
     logout(undefined, {
-      onSuccess: () => {
+      onSettled: () => {
         toast.add({
           title: "Logged Out",
-          description: "Signed out successfully",
+          description: "Signed out successfully.",
           type: "success",
         });
-        queryClient.removeQueries({ queryKey: ["user"] });
-        window.location.href = "/login";
+        router.push("/login");
+        router.refresh();
       },
     });
   };
@@ -101,7 +99,7 @@ export function DashboardSidebar({ role }: { role: UserRole }) {
               PH HealthCare
             </span>
             <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-              {roleLabel[role]}
+              {roleLabel[effectiveRole]}
             </span>
           </div>
         </Link>
@@ -149,9 +147,17 @@ export function DashboardSidebar({ role }: { role: UserRole }) {
       <SidebarFooter className="border-t border-slate-100 p-3">
         <div className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-gradient-to-b from-white to-slate-50 p-2.5 shadow-skeuo-sm">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-b from-blue-600 to-blue-700 text-xs font-bold text-white shadow-skeuo-sm">
-              {user?.name?.charAt(0).toUpperCase() || "U"}
-            </div>
+            {user?.imageUrl ? (
+              <img
+                src={user.imageUrl}
+                alt={user.name}
+                className="size-8 shrink-0 rounded-lg object-cover border border-slate-200"
+              />
+            ) : (
+              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-b from-blue-600 to-blue-700 text-xs font-bold text-white shadow-skeuo-sm">
+                {user?.name?.charAt(0).toUpperCase() || "U"}
+              </div>
+            )}
             <div className="flex flex-col min-w-0">
               <span className="text-xs font-bold text-slate-900 truncate">
                 {user?.name || "User"}
@@ -163,10 +169,12 @@ export function DashboardSidebar({ role }: { role: UserRole }) {
           </div>
 
           <button
+            type="button"
             onClick={handleLogout}
             disabled={loggingOut}
             title="Log Out"
-            className="flex size-7 items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 transition-colors"
+            aria-label="Log Out"
+            className="flex size-7 items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 transition-colors disabled:opacity-50"
           >
             <LogOut className="size-3.5" />
           </button>

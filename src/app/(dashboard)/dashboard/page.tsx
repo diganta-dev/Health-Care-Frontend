@@ -1,13 +1,12 @@
 "use client";
 
-import React from "react";
-import Link from "next/link";
-import { usePatientAnalytics, useGetMyAppointments, useMe } from "@/hooks";
 import { StatsCard } from "@/components/dashboard/stats-card";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useGetMyAppointments, useMe, usePatientAnalytics } from "@/hooks";
+import { format } from "date-fns";
 import {
   Activity,
   ArrowRight,
@@ -23,9 +22,11 @@ import {
   Wallet,
   XCircle,
 } from "lucide-react";
-import { format } from "date-fns";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export default function PatientDashboardPage() {
+  const router = useRouter();
   const { data: meData } = useMe();
   const { data: analyticsData, isLoading: analyticsLoading } =
     usePatientAnalytics();
@@ -34,7 +35,9 @@ export default function PatientDashboardPage() {
 
   const patientName = meData?.data?.name || "Patient";
   const analytics = analyticsData?.data;
-  const recentAppointments = appointmentsData?.data?.appointments || [];
+  const recentAppointments = Array.isArray(appointmentsData?.data)
+    ? appointmentsData.data
+    : [];
 
   return (
     <div className="space-y-8">
@@ -51,7 +54,7 @@ export default function PatientDashboardPage() {
             </h1>
             <p className="text-xs sm:text-sm text-blue-200/90 max-w-xl">
               Manage your healthcare consultations, upcoming physician
-              appointments, and medical payments from your dashboard.
+              appointments, medical records, and bKash receipts from your portal.
             </p>
           </div>
 
@@ -155,7 +158,7 @@ export default function PatientDashboardPage() {
               title="No Appointments Yet"
               description="You have not booked any appointments yet. Discover verified medical doctors and reserve your first visit."
               actionLabel="Find a Doctor"
-              onAction={() => (window.location.href = "/doctors")}
+              onAction={() => router.push("/doctors")}
             />
           ) : (
             <div className="space-y-3">
@@ -164,6 +167,7 @@ export default function PatientDashboardPage() {
                 const isConfirmed = apt.status === "CONFIRMED";
                 const isOngoing = apt.status === "ONGOING";
                 const isCompleted = apt.status === "COMPLETED";
+                const isCancelled = apt.status === "CANCELLED";
 
                 return (
                   <div
@@ -175,22 +179,29 @@ export default function PatientDashboardPage() {
                         <Stethoscope className="size-5" />
                       </div>
                       <div className="space-y-0.5">
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <h4 className="text-sm font-bold text-slate-900">
-                            Dr. {apt.doctor?.name || "Specialist"}
+                            {apt.doctor?.name || "Specialist"}
                           </h4>
-                          <span className="text-xs text-teal-700 font-semibold">
-                            ({apt.doctor?.specialization})
-                          </span>
+                          {apt.doctor?.specialization && (
+                            <span className="text-xs text-teal-700 font-semibold">
+                              ({apt.doctor.specialization})
+                            </span>
+                          )}
                         </div>
-                        <p className="text-xs text-slate-500 flex items-center gap-2">
+                        <p className="text-xs text-slate-500 flex flex-wrap items-center gap-2">
                           <span>
-                            {apt.schedule?.startDateTime
+                            {apt.joiningTime
                               ? format(
-                                  new Date(apt.schedule.startDateTime),
+                                  new Date(apt.joiningTime),
                                   "MMM d, yyyy • h:mm a",
                                 )
-                              : "Scheduled"}
+                              : apt.schedule?.startDateTime
+                                ? format(
+                                    new Date(apt.schedule.startDateTime),
+                                    "MMM d, yyyy • h:mm a",
+                                  )
+                                : "Scheduled"}
                           </span>
                           <span>&bull;</span>
                           <span className="font-semibold text-slate-800">
@@ -217,6 +228,9 @@ export default function PatientDashboardPage() {
                       {isCompleted && (
                         <Badge variant="outline">Completed</Badge>
                       )}
+                      {isCancelled && (
+                        <Badge variant="destructive">Cancelled</Badge>
+                      )}
 
                       <Link href="/dashboard/my-appointments">
                         <Button variant="outline" size="xs">
@@ -238,7 +252,7 @@ export default function PatientDashboardPage() {
             <span>Patient Quick Access</span>
           </h2>
 
-          <div className="rounded-2xl border border-slate-200/90 bg-gradient-to-b from-white to-slate-50/70 p-5 shadow-skeuo space-y-4">
+          <div className="rounded-2xl border border-slate-200/90 bg-gradient-to-b from-white to-slate-50/70 p-5 shadow-skeuo space-y-3">
             <Link
               href="/doctors"
               className="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-white shadow-skeuo-sm hover:border-blue-300 hover:shadow-skeuo transition-all group"
@@ -251,7 +265,7 @@ export default function PatientDashboardPage() {
                   Find a Specialist
                 </h4>
                 <p className="text-[11px] text-slate-500">
-                  Browse 50+ verified doctors
+                  Browse verified doctors & book slots
                 </p>
               </div>
               <ArrowRight className="size-3.5 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all" />
@@ -269,10 +283,28 @@ export default function PatientDashboardPage() {
                   Video Consultations
                 </h4>
                 <p className="text-[11px] text-slate-500">
-                  Join meeting link with doctor
+                  Join calls, upload records & view Rx
                 </p>
               </div>
               <ArrowRight className="size-3.5 text-slate-400 group-hover:text-teal-600 group-hover:translate-x-0.5 transition-all" />
+            </Link>
+
+            <Link
+              href="/dashboard/payments"
+              className="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-white shadow-skeuo-sm hover:border-emerald-300 hover:shadow-skeuo transition-all group"
+            >
+              <div className="flex size-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200 shadow-skeuo-inset-sm group-hover:scale-105 transition-transform">
+                <CreditCard className="size-5" />
+              </div>
+              <div className="flex-1">
+                <h4 className="text-xs font-bold text-slate-900">
+                  Payments & PDF Invoices
+                </h4>
+                <p className="text-[11px] text-slate-500">
+                  Download invoices and refund receipts
+                </p>
+              </div>
+              <ArrowRight className="size-3.5 text-slate-400 group-hover:text-emerald-600 group-hover:translate-x-0.5 transition-all" />
             </Link>
 
             <div className="rounded-xl border border-slate-200/80 bg-slate-50 p-3.5 shadow-skeuo-inset-sm text-xs text-slate-600 space-y-1.5">
@@ -281,7 +313,7 @@ export default function PatientDashboardPage() {
               </span>
               <p>&bull; Join video calls 5 minutes ahead of scheduled time.</p>
               <p>
-                &bull; Keep your recent test reports and prescriptions handy.
+                &bull; Upload recent test reports directly from My Appointments.
               </p>
               <p>
                 &bull; Ensure a stable internet connection and microphone

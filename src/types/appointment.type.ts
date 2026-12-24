@@ -10,6 +10,7 @@ export type AppointmentStatus =
 export type PaymentStatus =
   | "UNPAID"
   | "PAID"
+  | "COMPLETED"
   | "FAILED"
   | "CANCELLED"
   | "REFUNDED";
@@ -19,6 +20,8 @@ export interface Payment {
   status: PaymentStatus;
   amount: number | string;
   currency: string;
+  paymentGateway?: string;
+  merchantInvoiceNumber?: string;
   bkashPaymentId?: string | null;
   bkashTrxId?: string | null;
   payerReference?: string | null;
@@ -33,10 +36,11 @@ export interface Payment {
 }
 
 export interface AppointmentDoctor {
-  id: string;
+  id?: string;
   name: string;
   specialization: string;
   email?: string;
+  consultationFee?: number | string | null;
   userId?: string;
 }
 
@@ -68,10 +72,12 @@ export interface Appointment {
 
 export interface AppointmentParams {
   status?: AppointmentStatus;
+  doctorId?: string;
+  patientId?: string;
+  doctorEmail?: string;
+  patientEmail?: string;
   page?: number;
   limit?: number;
-  sortBy?: string;
-  sortOrder?: "desc" | "asc";
 }
 
 export interface BookAppointmentPayload {
@@ -86,6 +92,13 @@ export interface CancelAppointmentPayload {
   appointmentId: string;
 }
 
+export interface CancelAppointmentResponse {
+  appointment: Appointment;
+  payment: Payment | null;
+  isRefunded: boolean;
+}
+
 export interface BookAppointmentResponse {
+  appointmentId: string;
   paymentURL: string;
 }

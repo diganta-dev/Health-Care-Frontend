@@ -11,9 +11,14 @@ import {
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
-import { useGetTodayScheduleByDoctor, useMe } from "@/hooks";
-import { useBookAppointment } from "@/hooks/appointment.hook";
-import { Schedule } from "@/types";
+import { toast } from "@/components/ui/toast";
+import {
+  useBookAppointment,
+  useGetTodayScheduleByDoctor,
+  useMe,
+} from "@/hooks";
+import { getApiErrorMessage } from "@/lib/apiClient";
+import type { PublicDoctorScheduleSummary, Schedule } from "@/types";
 import { format } from "date-fns";
 import {
   Calendar,
@@ -21,33 +26,54 @@ import {
   CheckCircle2,
   Clock,
   CreditCard,
-  Lock,
-  Sparkles,
   Users,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 interface BookingConfirmation {
-  schedule: Schedule;
+  schedule: Schedule | PublicDoctorScheduleSummary;
   paymentURL: string;
 }
 
-export default function DoctorBooking({ doctorId }: { doctorId: string }) {
+export default function DoctorBooking({
+  doctorId,
+  initialSchedules = [],
+}: {
+  doctorId: string;
+  initialSchedules?: PublicDoctorScheduleSummary[];
+}) {
   const router = useRouter();
 
   const { data: me, isPending: mePending } = useMe();
-  const { data, isPending, error } = useGetTodayScheduleByDoctor({ doctorId });
+  const user = me?.data;
+  const { data, isPending, error } = useGetTodayScheduleByDoctor({
+    doctorId: user ? doctorId : undefined,
+  });
   const { mutate: book, isPending: bookingPending } = useBookAppointment();
   const [confirmation, setConfirmation] = useState<BookingConfirmation | null>(
     null,
   );
 
-  const schedules = data?.data ?? [];
+  const schedules: (Schedule | PublicDoctorScheduleSummary)[] = user
+    ? Array.isArray(data?.data)
+      ? data.data
+      : initialSchedules
+    : initialSchedules;
 
-  const handleBooking = (schedule: Schedule) => {
-    if (!mePending && !me?.data) {
+  const handleBooking = (schedule: Schedule | PublicDoctorScheduleSummary) => {
+    if (!mePending && !user) {
       router.push(`/login?redirect=/doctors/${doctorId}`);
+      return;
+    }
+
+    if (user && user.role !== "PATIENT") {
+      toast.add({
+        title: "Patient Account Required",
+        description:
+          "Only patient accounts can book appointments. Sign in as a patient to reserve a slot.",
+        type: "warning",
+      });
       return;
     }
 
@@ -57,11 +83,21 @@ export default function DoctorBooking({ doctorId }: { doctorId: string }) {
         onSuccess: (res) => {
           setConfirmation({ paymentURL: res.data.paymentURL, schedule });
         },
+        onError: (err) => {
+          toast.add({
+            title: "Booking Failed",
+            description: getApiErrorMessage(
+              err,
+              "Unable to book this slot. Please try again.",
+            ),
+            type: "error",
+          });
+        },
       },
     );
   };
 
-  if (isPending) {
+  if (user && isPending) {
     return (
       <div className="space-y-4">
         <div className="flex items-center gap-2">
@@ -76,13 +112,13 @@ export default function DoctorBooking({ doctorId }: { doctorId: string }) {
     );
   }
 
-  if (error) {
+  if (user && error && schedules.length === 0) {
     return (
-      <div className="rounded-2xl border border-red-200/80 bg-red-50/50 p-6 text-center text-xs text-red-700 shadow-skeuo-sm">
-        <p className="font-semibold">Unable to retrieve consultation slots.</p>
-        <p className="mt-1 text-slate-500">
-          Please try again in a few moments.
+      <div className="rounded-2xl border border-amber-200/80 bg-amber-50/60 p-6 text-center text-xs text-amber-900 shadow-skeuo-sm space-y-2">
+        <p className="font-semibold">
+          Unable to retrieve consultation slots right now.
         </p>
+        <p className="text-slate-600">{getApiErrorMessage(error)}</p>
       </div>
     );
   }
@@ -122,7 +158,7 @@ export default function DoctorBooking({ doctorId }: { doctorId: string }) {
                   <Clock className="size-5" />
                 </div>
                 <div className="space-y-0.5">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-bold text-slate-900">
                       {format(startTime, "h:mm a")} –{" "}
                       {format(endTime, "h:mm a")}

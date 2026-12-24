@@ -1,10 +1,14 @@
 import apiClient from "@/lib/apiClient";
-import { ApiResponse } from "@/types";
-import {
+import type {
+  ApiResponse,
   Appointment,
+  AppointmentParams,
   BookAppointmentPayload,
   BookAppointmentResponse,
-} from "@/types/appointment.type";
+  CancelAppointmentPayload,
+  CancelAppointmentResponse,
+  PayAppointmentPayload,
+} from "@/types";
 
 export function bookAppointment(payload: BookAppointmentPayload) {
   return apiClient<ApiResponse<BookAppointmentResponse>>(
@@ -16,8 +20,8 @@ export function bookAppointment(payload: BookAppointmentPayload) {
   );
 }
 
-export function payAppointment(payload: { appointmentId: string }) {
-  return apiClient<ApiResponse<{ paymentURL: string }>>(
+export function payAppointment(payload: PayAppointmentPayload) {
+  return apiClient<ApiResponse<BookAppointmentResponse>>(
     "/appointment/pay-appointment",
     {
       method: "POST",
@@ -26,11 +30,14 @@ export function payAppointment(payload: { appointmentId: string }) {
   );
 }
 
-export function cancelAppointment(payload: { appointmentId: string }) {
-  return apiClient<ApiResponse<unknown>>("/appointment/cancel-appointment", {
-    method: "POST",
-    body: payload,
-  });
+export function cancelAppointment(payload: CancelAppointmentPayload) {
+  return apiClient<ApiResponse<CancelAppointmentResponse>>(
+    "/appointment/cancel-appointment",
+    {
+      method: "POST",
+      body: payload,
+    },
+  );
 }
 
 export function updateAppointmentStatus(
@@ -46,57 +53,43 @@ export function updateAppointmentStatus(
   );
 }
 
-export function getMyAppointments(params?: {
-  page?: number;
-  limit?: number;
-  status?: string;
-}) {
-  return apiClient<
-    ApiResponse<{
-      appointments: Appointment[];
-      totalAppointments: number;
-      totalPages: number;
-      currentPage: number;
-    }>
-  >("/appointment/my-appointments", {
-    params,
-  });
+export function uploadMedicalRecord(appointmentId: string, file: File) {
+  const formData = new FormData();
+  formData.append("record", file);
+  return apiClient<ApiResponse<Appointment>>(
+    `/appointment/${appointmentId}/record`,
+    {
+      method: "POST",
+      body: formData,
+    },
+  );
 }
 
-export function getDoctorAppointments(params?: {
-  page?: number;
-  limit?: number;
-  status?: string;
-}) {
-  return apiClient<
-    ApiResponse<{
-      appointments: Appointment[];
-      totalAppointments: number;
-      totalPages: number;
-      currentPage: number;
-    }>
-  >("/appointment/doctor-appointments", {
-    params,
-  });
+export function getMyAppointments(params?: AppointmentParams) {
+  return apiClient<ApiResponse<Appointment[]>>(
+    "/appointment/my-appointments",
+    {
+      params,
+    },
+  );
 }
 
-export function getAllAppointments(params?: {
-  page?: number;
-  limit?: number;
-  status?: string;
-  doctorEmail?: string;
-  patientEmail?: string;
-}) {
-  return apiClient<
-    ApiResponse<{
-      appointments: Appointment[];
-      totalAppointments: number;
-      totalPages: number;
-      currentPage: number;
-    }>
-  >("/appointment/all-appointments", {
-    params,
-  });
+export function getDoctorAppointments(params?: AppointmentParams) {
+  return apiClient<ApiResponse<Appointment[]>>(
+    "/appointment/doctor-appointments",
+    {
+      params,
+    },
+  );
+}
+
+export function getAllAppointments(params?: AppointmentParams) {
+  return apiClient<ApiResponse<Appointment[]>>(
+    "/appointment/all-appointments",
+    {
+      params,
+    },
+  );
 }
 
 export function getAppointmentById(appointmentId: string) {

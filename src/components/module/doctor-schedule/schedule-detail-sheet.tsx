@@ -10,12 +10,13 @@ import {
 import type { Schedule } from "@/types";
 import {
   CalendarDays,
+  CheckCircle2,
   Clock,
   ExternalLink,
+  FileEdit,
+  Stethoscope,
   Users,
   Video,
-  CheckCircle2,
-  FileEdit,
 } from "lucide-react";
 
 interface Props {
@@ -37,7 +38,7 @@ export default function ScheduleDetailSheet({
       : 0;
 
   return (
-    <Sheet open={open} onOpenChange={onClose}>
+    <Sheet open={open} onOpenChange={(next) => !next && onClose()}>
       <SheetContent side="right" className="w-full sm:max-w-md overflow-y-auto">
         {/* Header */}
         <SheetHeader className="pb-4 border-b">
@@ -60,8 +61,8 @@ export default function ScheduleDetailSheet({
           <span
             className={`inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${
               isPublished
-                ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
-                : "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
+                ? "bg-emerald-100 text-emerald-700"
+                : "bg-amber-100 text-amber-700"
             }`}
           >
             {isPublished ? (
@@ -74,6 +75,22 @@ export default function ScheduleDetailSheet({
         </SheetHeader>
 
         <div className="mt-5 flex flex-col gap-4">
+          {schedule.doctor && (
+            <div className="rounded-lg border bg-muted/40 p-4">
+              <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <Stethoscope className="h-3.5 w-3.5" />
+                Doctor
+              </p>
+              <p className="text-sm font-semibold">{schedule.doctor.name}</p>
+              <p className="text-xs text-muted-foreground">
+                {schedule.doctor.email}
+                {schedule.doctor.specialization
+                  ? ` • ${schedule.doctor.specialization}`
+                  : ""}
+              </p>
+            </div>
+          )}
+
           {/* Time Card */}
           <div className="rounded-lg border bg-muted/40 p-4">
             <p className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -119,7 +136,6 @@ export default function ScheduleDetailSheet({
                 {schedule.availableSlots} slots left
               </span>
             </div>
-            {/* Progress bar */}
             <div className="h-2 w-full overflow-hidden rounded-full bg-border">
               <div
                 className={`h-full rounded-full transition-all ${
@@ -143,15 +159,21 @@ export default function ScheduleDetailSheet({
               <Video className="h-3.5 w-3.5" />
               Meeting
             </p>
-            <a
-              href={schedule.meetingLink}
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center gap-2 rounded-md border bg-background px-3 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-primary/5"
-            >
-              <ExternalLink className="h-4 w-4 shrink-0" />
-              <span className="truncate">{schedule.meetingLink}</span>
-            </a>
+            {schedule.meetingLink ? (
+              <a
+                href={schedule.meetingLink}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-2 rounded-md border bg-background px-3 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-primary/5"
+              >
+                <ExternalLink className="h-4 w-4 shrink-0" />
+                <span className="truncate">{schedule.meetingLink}</span>
+              </a>
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                No meeting link configured.
+              </p>
+            )}
           </div>
         </div>
       </SheetContent>

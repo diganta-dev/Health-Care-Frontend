@@ -12,6 +12,14 @@ export const patientRoutes = [
         title: "My Appointments",
         url: `${prefix}/my-appointments`,
       },
+      {
+        title: "My Payments",
+        url: `${prefix}/payments`,
+      },
+      {
+        title: "Profile Settings",
+        url: `${prefix}/profile`,
+      },
     ],
   },
   {
